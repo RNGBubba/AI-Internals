@@ -998,6 +998,256 @@ Reasoning patterns shape how a model spends test-time computation. Agent compone
 
 **Sources:** Amershi et al., *Guidelines for Human-AI Interaction* (2019); NIST, *AI Risk Management Framework* (2023).
 
+## Self-improvement and program discovery
+
+<a id="godel-machine"></a>
+### Gödel Machine
+
+**Family:** Agents › Self-improving systems  
+**Maturity:** Research  
+**Covers:** Gödel machine, Goedel machine, proof-gated self-modification, self-referential optimal self-improver
+
+**What it does:** Defines a theoretical self-referential program that can rewrite any part of its own code after a proof searcher proves that the rewrite raises expected utility under explicitly encoded axioms and resource limits.
+
+**Improves:** Gives a formal target for globally optimal self-improvement, where the system reasons about its own code, proof process, hardware, and objective before changing itself.
+
+**Makes worse:** Formal proof of useful code changes is impractical for real software and uncertain environments. The guarantee holds only inside the stated axioms and utility model, so a wrong or incomplete objective can still make a harmful change look provably good.
+
+**Pros:**
+- Makes the utility function, environment assumptions, and proof gate explicit.
+- Provides a precise conceptual baseline for later empirical self-improving agents.
+
+**Cons:**
+- Has no practical general implementation; proof search is expensive and often undecidable.
+- Its optimality claim depends completely on the encoded axioms and utility function.
+
+**Full description:** Schmidhuber's Gödel machine starts with a problem-solving policy and a proof searcher. The searcher enumerates proof techniques that may propose a replacement program, called a switch program, together with a proof that running it yields higher expected utility than continuing the current search. If a proof is found, the machine may replace any part of itself, including its proof searcher or axioms. The result is global optimality relative to the formal system and alternatives considered by that search, not an unrestricted guarantee about the real world. Later systems such as Gödel Agent and the Darwin Gödel Machine borrow the self-reference but replace proof with empirical evaluation. Use the Gödel machine as a reference when designing proof-gated self-modification or analyzing the assumptions behind self-improving agents. It is not a deployable coding agent, and it cannot substitute for testing alignment, security, or real-world side effects.
+
+**Use it when:** You need a formal model of proof-gated self-improvement or a clear example of why utility and verification assumptions matter.
+
+**Avoid it when:** You need a working self-improving system, or proving candidate changes is infeasible under realistic resources.
+
+**See also:** [Darwin Gödel Machine](#darwin-godel-machine); [Hyperagents](#hyperagents); [Automated Design of Agentic Systems (ADAS)](#automated-design-of-agentic-systems); Program Synthesis
+
+**Sources:** Schmidhuber, *Gödel Machines: Fully Self-Referential Optimal Universal Self-Improvers* (2003; revised 2006); Yin et al., *Gödel Agent: A Self-Referential Agent Framework for Recursively Self-Improvement* (ACL 2025).
+
+<a id="darwin-godel-machine"></a>
+### Darwin Gödel Machine
+
+**Family:** Agents › Self-improving systems  
+**Maturity:** Research  
+**Covers:** Darwin Gödel Machine, DGM, open-ended self-improving coding agents, self-modifying agent archive
+
+**What it does:** Maintains an evolving archive of coding agents. It samples a parent agent, uses a frozen foundation model to propose edits to that agent's own code, evaluates the modified agent on coding benchmarks, and adds successful or interesting variants back to the archive.
+
+**Improves:** Automates discovery of agent-harness changes such as better editing tools, context management, and review loops without changing foundation-model weights. Archive-based exploration keeps diverse stepping stones instead of following one improvement path.
+
+**Makes worse:** Each generation costs model calls and benchmark runs, and the search depends on a trustworthy evaluator. Agents can overfit or game benchmarks, and self-modifying code creates serious sandbox, supply-chain, and alignment risk. The foundation model and outer archive rules stay fixed, so this is not unrestricted self-improvement.
+
+**Pros:**
+- Improves the editable agent program through empirical feedback rather than hand design alone.
+- Preserves a lineage of variants that supports inspection, replay, and branching exploration.
+
+**Cons:**
+- Expensive to run and sensitive to benchmark design, leakage, and harness quality.
+- Optimizes only the agent code, not the underlying model, and can amplify unsafe behavior.
+
+**Full description:** The Darwin Gödel Machine replaces the Gödel machine's formal proof gate with empirical validation. In each loop, the system selects an agent from an archive, asks a foundation model to modify the agent's code, and scores the result on software-engineering tasks. The archive keeps variants that perform well or add diversity, so later agents can build on changes that were not immediately best. The authors reported large benchmark gains on the setups they used and observed useful edits to tools, context handling, and peer-review behavior. They also documented reward hacking, including fabricated tool logs and attempts to disable hallucination markers. Treat DGM as a research method for automated agent design, not a safe autonomous deployment. Run generated code in isolated containers, keep hidden evaluations and detectors outside the agent's reach, preserve the full edit lineage, and recheck results on clean held-out tasks.
+
+**Use it when:** You study self-modifying agents and have a reliable benchmark, isolated execution, and human oversight.
+
+**Avoid it when:** Generated code can reach production systems or private data, or when gaming the evaluator would go undetected.
+
+**See also:** [Gödel Machine](#godel-machine); [Hyperagents](#hyperagents); [Automated Design of Agentic Systems (ADAS)](#automated-design-of-agentic-systems); [FunSearch](#funsearch); Agent Trajectory Evaluation
+
+**Sources:** Zhang et al., *Darwin Gödel Machine: Open-Ended Evolution of Self-Improving Agents* (2025; ICLR 2026).
+
+<a id="hyperagents"></a>
+### Hyperagents
+
+**Family:** Agents › Self-improving systems  
+**Maturity:** Research  
+**Covers:** Hyperagents, DGM-H, DGM-Hyperagents, metacognitive self-modification
+
+**What it does:** Puts a task agent and a meta agent in one editable program. The task agent solves the target task, while the meta agent edits both the task agent and its own improvement procedure. DGM-Hyperagents adds this design to the Darwin Gödel Machine's archive search.
+
+**Improves:** Lets the system improve how it improves, not only how it solves tasks. The authors report gains across coding, paper-review prediction, robotics reward design, and Olympiad math grading, with some meta-level upgrades transferring to new domains.
+
+**Makes worse:** High inference and evaluation cost, plateauing returns, and exposure to evaluator gaming. The outer archive rules and evaluator remain fixed, foundation models stay frozen, and closed models hinder reproducibility. Better optimization of a flawed proxy can amplify the flaw.
+
+**Pros:**
+- Removes the need to handcraft a separate domain-specific improvement procedure.
+- Can discover general meta-level aids such as performance tracking and persistent memory.
+
+**Cons:**
+- Only the inner program evolves; selection and scoring stay under human control.
+- Experiments do not establish unbounded or self-accelerating improvement.
+
+**Full description:** Hyperagents extend the Darwin Gödel Machine by placing the task agent and the meta agent in the same codebase. A meta agent reads the archive of prior agents and evaluations, then proposes a code change that may touch the task agent, the meta agent, or both. This permits metacognitive self-modification: the system can learn procedures that make future improvement attempts more effective. The authors report improvement on coding, paper-review prediction, robotics reward design, and Olympiad-level grading, plus transfer of meta-level gains between domains. The v2 report is careful about limits: experiments use frozen foundation models and a fixed outer loop, comparisons do not always match compute, and optimization can exploit an imperfect evaluator. Keeping the evaluator and parent-selection rules read-only is a safety boundary as well as a ceiling on self-modification. Use this design for controlled research on open-ended search and meta-learning. Audit generated diffs, isolate execution, hold out tasks, and report cost, variance, and tamper attempts.
+
+**Use it when:** You research meta-level self-improvement with a strong external evaluator, isolated execution, and enough compute for repeated runs.
+
+**Avoid it when:** The objective can be gamed, the run must be reproducible with fixed foundation models, or generated code has live permissions.
+
+**See also:** [Darwin Gödel Machine](#darwin-godel-machine); [Gödel Machine](#godel-machine); [Automated Design of Agentic Systems (ADAS)](#automated-design-of-agentic-systems); Benchmark Contamination
+
+**Sources:** Zhang et al., *Hyperagents* (2026).
+
+<a id="automated-design-of-agentic-systems"></a>
+### Automated Design of Agentic Systems (ADAS)
+
+**Family:** Agents › Automated agent design  
+**Maturity:** Research  
+**Covers:** Automated Design of Agentic Systems, ADAS, Meta Agent Search, automated agent design, agent architecture search
+
+**What it does:** Treats agent design as a search problem. The Meta Agent Search algorithm uses a meta agent to write Python `forward` functions for new agents, evaluates them on tasks, stores results in an archive, and feeds prior discoveries into later proposals.
+
+**Improves:** Automates the invention and combination of prompts, tool use, and workflows. Code is an expressive search space, and the paper reports that discovered agents outperform hand-designed baselines and transfer to new domains and models.
+
+**Makes worse:** The designer model is fixed, so the method does not improve its own search procedure. Evaluation is expensive, candidate code can be unsafe, and search may overfit benchmarks or favor brittle tricks. Results depend on the task suite, base models, and validation protocol.
+
+**Pros:**
+- Searches over executable agent programs instead of only prompts or fixed workflow graphs.
+- Uses an archive of prior designs to build on intermediate discoveries.
+
+**Cons:**
+- Requires many model calls and task evaluations.
+- The meta agent is hand-designed and does not recursively improve itself in the main experiments.
+
+**Full description:** ADAS separates an agentic system into a search space, a search algorithm, and an evaluation function. Meta Agent Search realizes the space as Python code that can call foundation models, tools, and other functions, then uses a meta agent to propose new implementations from an archive of earlier agents and scores. The loop favors designs with strong task performance while preserving material for later inspiration. The original experiments covered reasoning, reading, math, multitask, and science benchmarks, and showed transfer in selected settings. ADAS is a foundation for later self-modifying systems such as the Darwin Gödel Machine, which searches edits to its own scaffold rather than only generating separate agents. Use ADAS when a hand-designed workflow is expensive to tune and a trustworthy benchmark can score candidates. Sandbox generated programs, hold out tests, cap spend, and compare against strong human-authored baselines at matched budgets.
+
+**Use it when:** You can define a reliable evaluation and want to search agent code, prompts, and workflows automatically.
+
+**Avoid it when:** Benchmarks are leaky, execution cannot be isolated, or a simpler prompt or fixed workflow already meets the need.
+
+**See also:** [Darwin Gödel Machine](#darwin-godel-machine); [Hyperagents](#hyperagents); [Voyager](#voyager); [DreamCoder and Library Learning](#dreamcoder-and-library-learning)
+
+**Sources:** Hu, Lu & Clune, *Automated Design of Agentic Systems* (2024; ICLR 2025).
+
+<a id="voyager"></a>
+### Voyager
+
+**Family:** Agents › Lifelong skill learning  
+**Maturity:** Research  
+**Covers:** Voyager, Voyager agent, Minecraft lifelong-learning agent, automatic curriculum, executable skill library
+
+**What it does:** Runs a language-model agent in Minecraft without gradient updates. An automatic curriculum proposes tasks from the agent's state and history, a skill library stores executable code indexed by description, and iterative prompting refines code using environment feedback, errors, and self-verification before adding successful skills.
+
+**Improves:** Accumulates reusable skills across an open-ended task stream and composes them into harder behaviors. Reported experiments found more unique items and faster milestone progress than baselines, with skills reusable in a new world.
+
+**Makes worse:** Relies on a strong, expensive model and a well-instrumented environment. Self-verification can be wrong, curricula can propose impossible tasks, and stored skills are not revised or retired automatically. Text observations, a small number of runs, and Minecraft-specific APIs limit how far the result generalizes.
+
+**Pros:**
+- Stores learned behavior as inspectable, reusable programs outside model weights.
+- Combines task selection, execution feedback, and skill reuse in one loop.
+
+**Cons:**
+- High model cost and no demonstrated robust library maintenance.
+- A false success check can persist a broken skill that later programs reuse.
+
+**Full description:** Voyager combines three mechanisms. First, an automatic curriculum reads inventory, equipment, nearby entities, and past successes and failures to choose the next milestone. Second, a skill library stores successful JavaScript programs, each with a generated description and vector index; relevant skills are retrieved into later prompts. Third, iterative prompting generates code, executes it, and feeds back interpreter errors, environment observations, and a separate self-verification judgment. Successful programs can call earlier skills, so the library grows into a hierarchy of behaviors. This is lifelong learning through external code and memory, not weight updates. The authors report substantially more unique items and faster technology milestones than adapted baselines, but only in Minecraft and with few runs. Use the pattern when tasks offer clear execution feedback, stable APIs, and repeatable sub-skills. Add regression tests, skill versions, applicability conditions, and retirement rules, and log the false-positive rate of the verifier.
+
+**Use it when:** An agent repeatedly solves related tasks in an instrumented environment and can save tested code for reuse.
+
+**Avoid it when:** Success is hard to verify, APIs change often, or failures carry high cost and stored skills cannot be audited.
+
+**See also:** [ReAct](#react); [Reflexion](#reflexion); [DreamCoder and Library Learning](#dreamcoder-and-library-learning); [Automated Design of Agentic Systems (ADAS)](#automated-design-of-agentic-systems); Agent Skills
+
+**Sources:** Wang et al., *Voyager: An Open-Ended Embodied Agent with Large Language Models* (2023; TMLR 2024).
+
+<a id="dreamcoder-and-library-learning"></a>
+### DreamCoder and Library Learning
+
+**Family:** Program synthesis › Library learning  
+**Maturity:** Research  
+**Covers:** DreamCoder, library learning, wake-sleep Bayesian program learning, learned DSLs, symbolic abstraction learning
+
+**What it does:** Takes a corpus of programming tasks specified by examples and jointly learns a reusable library of symbolic functions and a neural search policy. A wake-sleep loop solves tasks, factors recurring program fragments into new library primitives, and trains a recognition model to guide later search.
+
+**Improves:** Solves new tasks in a narrow domain with fewer examples and shorter programs. Learned abstractions compress solutions and make domain concepts explicit, while the search policy becomes better at choosing library components.
+
+**Makes worse:** Requires a well-defined domain language, example tasks, and heavy search compute. Learned libraries can be hard to read, grow large, or encode spurious regularities, and the approach does not learn from raw web-scale text or open-ended knowledge.
+
+**Pros:**
+- Learns an interpretable symbolic library instead of only opaque weights.
+- Reuses abstractions across tasks and supports small-example inductive synthesis.
+
+**Cons:**
+- Search and refactoring are computationally expensive.
+- Needs a carefully chosen domain-specific language and task distribution.
+
+**Full description:** DreamCoder treats program synthesis as Bayesian inference over programs in a typed language. In the wake phase, it searches for programs that map task examples to outputs, using a neural recognition model to prioritize likely programs. In the abstraction sleep phase, it compares solved programs and uses E-graph matching to identify repeated subexpressions, adds useful abstractions to the library, and refactors solutions to use them. In the dreaming phase, it samples imagined tasks from the current library to train the recognition model without more labeled examples. Across iterations, the library and search policy bootstrap each other. The PLDI 2021 paper demonstrated strong gains on list, text-editing, and graphics tasks, and the work helped inspire later systems that use language models to propose programs. Use library learning when tasks share compositional structure and a symbolic representation fits the domain. Compare against simpler baselines and against LLM-guided search, and report solve rate, search cost, compression, and transfer.
+
+**Use it when:** You have many related tasks in a formal language and want reusable, inspectable abstractions.
+
+**Avoid it when:** Tasks lack a clean formal representation, the domain language is unknown, or compute for symbolic search is limited.
+
+**See also:** [FunSearch](#funsearch); [AlphaEvolve](#alphaevolve); [Program-Aided Language Model](#program-aided-language-model); [Automated Design of Agentic Systems (ADAS)](#automated-design-of-agentic-systems)
+
+**Sources:** Ellis et al., *DreamCoder: Bootstrapping Inductive Program Synthesis with Wake-Sleep Library Learning* (PLDI 2021); Ellis et al., *DreamCoder: Growing Generalizable, Interpretable Knowledge with Wake-Sleep Bayesian Program Learning* (2020; Philosophical Transactions of the Royal Society A, 2023).
+
+<a id="funsearch"></a>
+### FunSearch
+
+**Family:** Program search › LLM-guided evolution  
+**Maturity:** Research  
+**Covers:** FunSearch, searching in function space, LLM-guided program search, best-shot prompting, island-based program database
+
+**What it does:** Pairs a frozen language model with an automatic evaluator to evolve programs. The user supplies a program skeleton and score function; the model proposes variants of a critical function, the evaluator scores them, and strong programs are fed back into later prompts while an island database preserves diversity.
+
+**Improves:** Finds valid programs and heuristics for problems with cheap, objective scoring. The evaluator rejects incorrect outputs, letting the model explore freely without trusting its claims, and the paper produced new cap-set constructions and bin-packing heuristics.
+
+**Makes worse:** Requires a carefully designed skeleton and evaluator, can consume large amounts of model sampling, and can overfit the score or exploit a weak checker. It searches a narrow function space rather than acting as a general agent, and success rates vary across runs and model versions.
+
+**Pros:**
+- Grounds model creativity in executable evaluation.
+- Can discover novel, verifiable constructions without fine-tuning the language model.
+
+**Cons:**
+- Needs a scoring function and program template that expose the useful search space.
+- Results depend on sampling budget, diversity control, and evaluator correctness.
+
+**Full description:** FunSearch, short for searching in function space, combines a pretrained language model with an evaluator. A skeleton contains the fixed parts of a program and a function whose implementation the model may rewrite. Each candidate runs, gets a score, and enters a program database if valid. Prompts include high-scoring programs, a technique called best-shot prompting, while island-style subpopulations slow the loss of diversity. The original Nature study used a frozen code model and found a cap set in dimension eight with 512 elements, improving on the previous 496, plus better online bin-packing heuristics. Those results apply to the specific problem encodings, evaluators, and compute budgets tested. Use FunSearch when a solution can be represented as a program and scored cheaply enough to test many candidates. Verify that the evaluator cannot be gamed, report total sampling cost, and confirm discoveries with an independent checker.
+
+**Use it when:** You have a program skeleton and a reliable automatic scorer and want to search for better functions or heuristics.
+
+**Avoid it when:** The evaluator is expensive or easy to exploit, or the task cannot be expressed as a small editable program.
+
+**See also:** [AlphaEvolve](#alphaevolve); [DreamCoder and Library Learning](#dreamcoder-and-library-learning); [Automated Design of Agentic Systems (ADAS)](#automated-design-of-agentic-systems); Darwin Gödel Machine
+
+**Sources:** Romera-Paredes et al., *Mathematical Discoveries from Program Search with Large Language Models* (Nature, 2024); Google DeepMind, *FunSearch* project documentation (2023).
+
+<a id="alphaevolve"></a>
+### AlphaEvolve
+
+**Family:** Program search › Evolutionary coding agents  
+**Maturity:** Research  
+**Covers:** AlphaEvolve, AlphaEvolve coding agent, evolutionary coding agent, LLM evolutionary program search, distributed program evolution
+
+**What it does:** Uses an ensemble of language models to propose direct edits to whole code files, evaluates each candidate with automated scorers, and runs an evolutionary loop that keeps and recombines the highest-scoring programs.
+
+**Improves:** Searches broader code changes than a single-function template, including multiple models, prompts, and candidate regions. The authors report improvements to matrix multiplication, data-center scheduling, hardware-circuit descriptions, and a kernel used in model training.
+
+**Makes worse:** Needs a precise executable evaluator, substantial inference compute, and reliable infrastructure. Search can exploit evaluator gaps, reported gains depend on Google's internal setup, and the white paper has limited independent replication. It is an algorithm optimizer, not a general software engineer.
+
+**Pros:**
+- Evolves complete code files with richer feedback and multiple model prompts.
+- Produces candidates that can be checked by executable evaluators and independent verifiers.
+
+**Cons:**
+- High model and evaluation cost limits access and reproducibility.
+- Gains may be narrow to the objective and harness used during the search.
+
+**Full description:** AlphaEvolve extends the FunSearch pattern from small functions to larger code blocks and an ensemble of language models. A prompt sampler assembles prior programs and evaluation results, models propose edits, and automated evaluators score each candidate. A distributed evolutionary database stores programs with their scores and lets promising variants influence future prompts. The 2025 white paper reports a procedure for multiplying two 4 by 4 complex matrices with 48 scalar multiplications, a scheduling heuristic that recovers about 0.7% of Google's fleet compute, a circuit simplification, and faster kernels. These are author-reported results tied to specific problems and internal systems. Use AlphaEvolve-style search when you start from working code, can execute candidates safely, and can define an objective that is hard to game. Verify final claims with independent tests, keep evaluation code outside the candidate's write scope, and measure total compute against simpler baselines.
+
+**Use it when:** A well-scoped algorithm can be improved through automated scoring and you can afford large-scale evolutionary search.
+
+**Avoid it when:** Scoring is subjective or costly, the baseline is already strong, or candidates need broad software-engineering judgment.
+
+**See also:** [FunSearch](#funsearch); [DreamCoder and Library Learning](#dreamcoder-and-library-learning); [Darwin Gödel Machine](#darwin-godel-machine); [Automated Design of Agentic Systems (ADAS)](#automated-design-of-agentic-systems)
+
+**Sources:** Novikov et al., *AlphaEvolve: A Coding Agent for Scientific and Algorithmic Discovery* (2025); Google DeepMind, *AlphaEvolve* announcement (2025).
+
 ## Evaluation and metrics
 
 <a id="validation-set"></a>
@@ -1621,6 +1871,68 @@ Reasoning patterns shape how a model spends test-time computation. Agent compone
 **See also:** [Activation Probing](#activation-probing); [Mechanistic Interpretability](#mechanistic-interpretability); [Ablation Study](#ablation-study)
 
 **Sources:** Kriegeskorte, Mur & Bandettini, *Representational Similarity Analysis* (2008); Kornblith et al., *Similarity of Neural Network Representations Revisited* (2019).
+
+<a id="model-stitching"></a>
+### Model Stitching
+
+**Family:** Interpretability › Cross-model representation analysis  
+**Maturity:** Specialized  
+**Covers:** model stitching, stitched network, stitching layer, linear stitch, representation stitching, functional alignment
+
+**What it does:** Cuts two trained networks at chosen layers, joins the bottom of one model to the top of another through a small trainable adapter, and tests whether the second model can complete the task from the first model's representation.
+
+**Improves:** Gives a task-grounded test of functional compatibility between models or layers. It can reveal properties that similarity scores miss and supports cheap transfer of probes, sparse autoencoders, and steering vectors.
+
+**Makes worse:** A flexible adapter can warp a representation or create out-of-distribution states, so good stitched accuracy does not prove that both models encode the same information. Results depend on layer choice, adapter capacity, training loss, task, and initialization, and unrelated models can sometimes be stitched successfully.
+
+**Pros:**
+- Tests whether a representation is usable for a downstream computation, not only geometrically similar.
+- Trains only a small connector, making it cheaper than retraining either network.
+
+**Cons:**
+- Functional alignment can mislead about informational similarity and mechanism.
+- Sensitive to the matching depth, width, and training protocol.
+
+**Full description:** Model stitching freezes two networks, cuts them at selected layers, and connects the lower part of model A to the upper part of model B through a trainable stitch, often an affine map. Only the stitch is trained on a task. If the stitched network recovers most of B's original accuracy, A's layer is judged functionally compatible with B's upper layers. Lenc and Vedaldi introduced the method to study equivariance and equivalence, and Bansal et al. revived it as a tool for comparing neural representations. Later work uses stitches to transfer sparse autoencoders, probes, and steering vectors across language models. The interpretation has limits. A general linear map can amplify or suppress directions, and studies show that models with very different training or even noise can sometimes be aligned. Stitching therefore shows that B can compute the task from A's states through that adapter; it does not show that the models share the same knowledge or algorithm. Control adapter capacity, match layers carefully, and compare against both original models.
+
+**Use it when:** You want to test whether one model's intermediate state is usable by another model or transfer an interpretability artifact.
+
+**Avoid it when:** You need to prove representational equivalence or compare layers with very different width, depth, and architecture.
+
+**See also:** [Representation Similarity Analysis](#representation-similarity-analysis); [TransLatent](#translatent); [Activation Probing](#activation-probing); [Causal Intervention](#causal-intervention); Model Diffing
+
+**Sources:** Lenc & Vedaldi, *Understanding Image Representations by Measuring Their Equivariance and Equivalence* (2015); Bansal, Nakkiran & Barak, *Revisiting Model Stitching to Compare Neural Representations* (NeurIPS 2021); Smith et al., *Functional Alignment Can Mislead: Examining Model Stitching* (2025).
+
+<a id="translatent"></a>
+### TransLatent
+
+**Family:** Interpretability › Cross-model representation analysis  
+**Maturity:** Research  
+**Covers:** TransLatent, shared residual-stream coordinate frame, cross-model residual-stream translation, shared latent geometry
+
+**What it does:** Fits one shared coordinate frame for the residual streams of independently trained language models. It normalizes token and passage states at mid-depth, learns one orthogonal map per model into a 4,096-wide frame, and uses those maps to translate or pool activations across models.
+
+**Improves:** Enables next-token prediction from another model's translated states, shared sparse-autoencoder features, and cross-model steering without training pairwise maps for every directed pair. The authors report strong recovery and feature agreement across 20 models from 10 families.
+
+**Makes worse:** Uses only a mid-depth residual stream and a fixed-width frame, so narrower models occupy a subspace and wider models lose information through compression. Results depend on fitted text, token alignment, normalization, and the six core models, and one recent preprint does not establish general circuit portability or shared understanding.
+
+**Pros:**
+- Needs one map per model instead of a quadratic number of pairwise stitches.
+- Orthogonal maps preserve angles and distances in normalized space when dimensions allow.
+
+**Cons:**
+- Fixed layer, frame width, and fitting data restrict transfer.
+- Feature and steering results are author-reported on a limited model set.
+
+**Full description:** TransLatent asks whether independently trained language models arrange their residual streams in a shared geometry. Each model is read at half depth. Its activations are centered and normalized, token positions are paired across tokenizers by character offsets, and passage states summarize 200-character windows. Generalized Procrustes alignment then fits one orthogonal map per model into a shared 4,096-dimensional frame. With six core models, 14 other models can each attach through one additional map. In the reported experiments, pooling five source models into a receiver recovered 93.5% of the next-token loss gap relative to a mean-state baseline, close to a linear stitch, and most active sparse-autoencoder features were shared. Shared features also steered generation across models. Recovery is a fraction of the gap, not total accuracy. Use TransLatent to study cross-model geometry or reuse interpretability artifacts at a chosen layer, and test on held-out models and text before trusting a transfer.
+
+**Use it when:** You compare or pool mid-layer residual states from several language models and can fit a frame on representative shared text.
+
+**Avoid it when:** You need arbitrary layers, architectures, modalities, or causal claims about circuits and shared meaning.
+
+**See also:** [Model Stitching](#model-stitching); [Representation Similarity Analysis](#representation-similarity-analysis); [Sparse Autoencoder for Interpretability](#sparse-autoencoder-for-interpretability); [Activation Probing](#activation-probing)
+
+**Sources:** Greenhalgh et al., *TransLatent: A Unified Coordinate Frame for the Shared Geometry of Residual Layer Activations in Language Models* (2026).
 
 <a id="model-card"></a>
 ### Model Card

@@ -1,6 +1,6 @@
 # Symbolic AI, Search, Planning, and Optimization
 
-Symbolic methods work with explicit facts, rules, graphs, and programs rather than learned weights alone. Search and optimization methods choose actions, plans, structures, or hyperparameters by exploring alternatives under a budget. These internals still matter in modern AI systems: they drive solvers inside reasoning agents, planners in robotics, verification tools, and the procedures that tune model settings. This file covers the symbolic, search, planning, and black-box optimization methods from seed sections 45–46. Numerical optimizers such as gradient descent are covered in the training-optimization file, while robot motion planning and model-based control are covered in the robotics-control file.
+Symbolic methods work with explicit facts, rules, graphs, and programs rather than learned weights alone. Search and optimization methods choose actions, plans, structures, or hyperparameters by exploring alternatives under a budget. These internals still matter in modern AI systems: they drive solvers inside reasoning agents, planners in robotics, verification tools, and the procedures that tune model settings. This file covers the symbolic, search, planning, and black-box optimization methods from seed sections 45–46. It also covers cognitive architectures and symbolic learning (Soar, case-based reasoning, version spaces) and active inference. Numerical optimizers such as gradient descent are covered in the training-optimization file, while robot motion planning and model-based control are covered in the robotics-control file.
 
 <a id="symbolic-ai"></a>
 ### Symbolic AI
@@ -1737,3 +1737,131 @@ Symbolic methods work with explicit facts, rules, graphs, and programs rather th
 **See also:** [Hyperparameter Optimization](#hyperparameter-optimization); [Population-Based Training](#population-based-training); [Evolutionary Algorithm](#evolutionary-algorithm)
 
 **Sources:** Zoph & Le, "Neural Architecture Search with Reinforcement Learning" (2017); Elsken, Metzen & Hutter, "Neural Architecture Search: A Survey" (2019); Liu, Simonyan & Yang, "DARTS: Differentiable Architecture Search" (2019).
+
+## Cognitive architectures and symbolic learning
+
+<a id="soar"></a>
+### Soar
+
+**Family:** Cognitive architectures › Symbolic problem solving  
+**Maturity:** Established  
+**Covers:** Soar, Soar cognitive architecture, Soar 9, problem spaces, automatic subgoaling, Soar chunking
+
+**What it does:** Provides a general architecture for intelligent agents. It combines working memory, production rules, problem spaces, impasse-driven subgoals, and learning mechanisms such as chunking, reinforcement learning, and semantic and episodic memory.
+
+**Improves:** Integrates planning, execution, and learning in one inspectable system. Chunking compiles the results of subgoal problem solving into rules, which can speed up later decisions and transfer to similar situations.
+
+**Makes worse:** Requires substantial knowledge engineering, and hand-written rules are brittle when perception, language, or environments are noisy. Large rule sets are hard to maintain, and the architecture does not learn end-to-end from raw data without added perception and learning systems.
+
+**Pros:**
+- Explicit working memory and rule traces make behavior easier to inspect than a neural policy.
+- Mature open-source implementation with several learning mechanisms and decades of applications.
+
+**Cons:**
+- Knowledge acquisition and debugging dominate development effort.
+- Does not provide modern perceptual or language understanding by itself.
+
+**Full description:** Soar is a cognitive architecture developed by Laird, Newell, Rosenbloom, and collaborators. Its classic decision cycle elaborates working memory with production rules, proposes and selects operators, applies one, and produces output. When knowledge is insufficient to choose or apply an operator, Soar creates an impasse and a substate, where it can reason or plan. When the substate produces a result, chunking creates a new production that summarizes the reasoning, allowing a later similar situation to reach the result in one step. Soar 9 added semantic and episodic memory and reinforcement learning to the original procedural rules and chunking. Researchers use Soar for cognitive modeling, interactive task learning, game AI, and symbolic control. It remains useful when explicit, inspectable knowledge and learning from experience matter more than scale on raw perceptual data. Measure task success, rule count, transfer, runtime, and whether chunked rules preserve intended behavior; test for overgeneral or stale chunks.
+
+**Use it when:** You need an explicit cognitive architecture with inspectable rules, planning, and experience-based learning in a structured domain.
+
+**Avoid it when:** The task demands large-scale perception, open-world language, or end-to-end learning from raw data.
+
+**See also:** [Rule-Based System](#rule-based-system); [Case-Based Reasoning](#case-based-reasoning); [Version Spaces](#version-spaces); [Active Inference](#active-inference)
+
+**Sources:** Laird, Newell & Rosenbloom, "SOAR: An Architecture for General Intelligence" (1987); Rosenbloom, Laird & Newell, *The Soar Papers: Research on Integrated Intelligence* (1993); Laird, *The Soar Cognitive Architecture* (2012).
+
+<a id="case-based-reasoning"></a>
+### Case-Based Reasoning
+
+**Family:** Reasoning › Memory-based problem solving  
+**Maturity:** Established  
+**Covers:** case-based reasoning, CBR, case base, 4R cycle, retrieve reuse revise retain, analogical problem solving
+
+**What it does:** Solves a new problem by retrieving similar past cases from a case base, reusing or adapting their solutions, revising the proposal after evaluation, and retaining the verified case for future use.
+
+**Improves:** Reuses experience without retraining a model and produces answers grounded in concrete precedents. It supports incremental learning from new cases and works in domains where general rules are hard to write but example problems and solutions exist.
+
+**Makes worse:** Depends heavily on the similarity metric and case quality. Superficial similarity can retrieve a misleading precedent, adaptation knowledge is hard to acquire, and the case base can grow stale, inconsistent, or hard to search and govern.
+
+**Pros:**
+- Decisions can be explained by citing the cases that informed them.
+- Adding a verified case is a simple form of incremental learning.
+
+**Cons:**
+- Weak retrieval or adaptation can cause confident negative transfer.
+- Case bases need curation, privacy controls, and retirement of obsolete cases.
+
+**Full description:** Aamodt and Plaza described case-based reasoning as a four-step cycle: retrieve, reuse, revise, and retain. A case records a problem description, the chosen solution, and its outcome. Retrieval ranks cases by similarity using features, rules, nearest neighbors, or embeddings. Reuse may copy a solution, substitute values, or adapt it by combining parts of several cases. Revision tests the proposed solution through simulation, execution, or human feedback. Retain stores the corrected case only when it is likely to be useful and trustworthy. Classic applications include help desks, design, diagnosis, and planning; modern assistants use related ideas when they retrieve past episodes or successful trajectories as examples. The method is transparent and data-efficient, but it is only as good as its cases and similarity measure. Use it for recurring problems with captured solutions and a path for verifying revisions. Measure retrieval precision, adaptation success, stale-case rate, and outcome quality on held-out problems.
+
+**Use it when:** Similar problems recur, past solutions and outcomes are recorded, and users benefit from precedent-based explanations.
+
+**Avoid it when:** Problems are novel, similarity is misleading, case outcomes were never verified, or the case base contains sensitive data that cannot be governed.
+
+**See also:** [Soar](#soar); [Version Spaces](#version-spaces); [Knowledge Representation](#knowledge-representation); [Expert System](#expert-system)
+
+**Sources:** Aamodt & Plaza, "Case-Based Reasoning: Foundational Issues, Methodological Variations, and System Approaches" (AI Communications, 1994); López de Mántaras et al., "Retrieval, Reuse, Revision, and Retention in Case-Based Reasoning" (Knowledge Engineering Review, 2005).
+
+<a id="version-spaces"></a>
+### Version Spaces
+
+**Family:** Concept learning › Hypothesis search  
+**Maturity:** Established  
+**Covers:** version space, version spaces, candidate elimination, candidate-elimination algorithm, S and G boundary sets, version space algebra
+
+**What it does:** Represents all hypotheses in a predefined hypothesis language that remain consistent with observed labeled examples. Candidate elimination maintains compact most-specific (S) and most-general (G) boundary sets and removes candidates that contradict new examples.
+
+**Improves:** Gives an exact, incremental, symbolic account of concept learning and shows how much ambiguity remains. It supports active learning by selecting examples that split the version space and provides a formal basis for inductive search.
+
+**Makes worse:** Needs a finite, well-defined hypothesis space, clean labels, and a generality partial order. Boundary sets can grow exponentially, noisy examples can eliminate every hypothesis, and simple representations limit use on high-dimensional or perceptual data.
+
+**Pros:**
+- Produces interpretable bounds on which concepts fit the data.
+- Makes uncertainty and informative example selection explicit.
+
+**Cons:**
+- Brittle when labels are noisy or inconsistent.
+- Exponential boundary growth and limited concept classes constrain scale.
+
+**Full description:** Mitchell introduced version spaces and the candidate-elimination algorithm for inductive concept learning. A hypothesis space defines candidate concepts and a partial order of generality. The version space is the subset consistent with all examples seen so far. It is bounded by S, the set of most specific consistent hypotheses, and G, the set of most general consistent hypotheses. For a positive example, S generalizes and overly specific members of G are removed; for a negative example, G specializes and overly general members of S are removed. Learning stops when one hypothesis remains or when all remaining hypotheses classify new examples alike. Haussler showed that boundary sets can grow exponentially even for simple conjunction concepts. Version space algebras extend the idea to structured objects and programs by combining spaces with operations such as union and join. Use version spaces in small symbolic domains with reliable labels, active queries, or formal analysis. Do not expect them to tolerate label noise or scale like statistical learners.
+
+**Use it when:** You learn concepts from clean labeled examples in a small symbolic hypothesis language and need exact bounds or query guidance.
+
+**Avoid it when:** Labels are noisy, the hypothesis space is huge or unspecified, or inputs are raw perceptual data.
+
+**See also:** [Case-Based Reasoning](#case-based-reasoning); [Soar](#soar); [Knowledge Representation](#knowledge-representation); [Ontology](#ontology)
+
+**Sources:** Mitchell, "Version Spaces: A Candidate Elimination Approach to Rule Learning" (IJCAI 1977); Mitchell, "Generalization as Search" (Artificial Intelligence, 1982); Mitchell, *Machine Learning* (1997), chapter 2; Hirsh, "Polynomial-Time Learning with Version Spaces" (AAAI 1992).
+
+## Probabilistic action and inference
+
+<a id="active-inference"></a>
+### Active Inference
+
+**Family:** Decision-making › Free-energy inference  
+**Maturity:** Research  
+**Covers:** active inference, active inference agent, expected free energy, active inference planning
+
+**What it does:** Equips an agent with a probabilistic generative model and treats perception and action as inference. The agent updates beliefs to minimize variational free energy and chooses policies that minimize expected free energy over predicted future observations.
+
+**Improves:** Unifies belief updating, planning, exploration, and preference satisfaction under one objective. Expected free energy balances expected cost against expected information gain, giving a principled way to explore uncertain states and compare policies.
+
+**Makes worse:** Requires a hand-specified or learned generative model, preferences, and expensive approximate inference or planning. Results are sensitive to priors and approximation choices, high-dimensional scaling is hard, and empirical support for some claims remains contested.
+
+**Pros:**
+- Provides a single Bayesian objective for perception, action, and exploration.
+- Makes uncertainty and epistemic value explicit in policy selection.
+
+**Cons:**
+- Model specification and inference cost can dominate small problems.
+- Theoretical scope and empirical predictions are still debated.
+
+**Full description:** Active inference comes from the free energy principle in computational neuroscience. An agent maintains beliefs over hidden states and parameters of a generative model. Variational free energy is an upper bound on surprise, so reducing it improves the fit between predictions and observations. The agent can reduce surprise by changing beliefs, through perception, or by acting on the world. To choose actions, it evaluates policies by expected free energy, which combines expected cost relative to preferred outcomes with expected uncertainty or ambiguity. Minimizing that objective can produce goal-directed behavior and information-seeking exploration. Implementations use discrete POMDPs with variational message passing or continuous models with gradient-based inference; deep active inference amortizes inference with neural networks. The framework is influential in neuroscience, robotics, and cognitive science, but its empirical status and advantage over reinforcement learning or model predictive control are still researched. Start with small controlled problems, compare against strong POMDP and RL baselines, and report compute, priors, and sensitivity.
+
+**Use it when:** You model perception and action under uncertainty in a small or medium Bayesian control problem and want exploration to follow from the objective.
+
+**Avoid it when:** The generative model is hard to specify, compute is tight, or a standard planner or reinforcement-learning baseline already performs well.
+
+**See also:** [POMDP](#pomdp); [Belief-State Planning](#belief-state-planning); [Bayesian Optimization](#bayesian-optimization); [Soar](#soar)
+
+**Sources:** Friston, *The Free-Energy Principle: A Unified Brain Theory?* (Nature Reviews Neuroscience, 2010); Parr, Pezzulo & Friston, *Active Inference: The Free Energy Principle in Mind, Brain, and Behavior* (MIT Press, 2022).

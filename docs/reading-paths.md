@@ -1,6 +1,6 @@
 # Reading paths
 
-Use the [Master index](../INDEX.md) to browse all 1,166 entries. The paths below are short routes through the material for different goals. Each path lists files in a useful order; follow individual entry links from the index or from each file.
+Use the [Master index](../INDEX.md) to browse all 1,181 entries. The paths below are short routes through the material for different goals. Each path lists files in a useful order; follow individual entry links from the index or from each file.
 
 ## New to AI internals
 
@@ -55,7 +55,7 @@ Always measure on your own model, hardware, batch size, input length, output len
 ## Agents, tools, and retrieval
 
 1. [Retrieval, Data, and Robotics](../dictionary/16-retrieval-data-robotics.md) — retrieval indexes, reranking, parent-child retrieval, binary quantization, chunking, active learning, weak supervision, data labeling, data lineage, and control.
-2. [Reasoning, Agents, and Evaluation](../dictionary/13-reasoning-agents-evaluation.md) — ReAct, planning, tool calling, RAG variants, agent memory, planners, critics, multi-agent patterns, and agent trajectory evaluation.
+2. [Reasoning, Agents, and Evaluation](../dictionary/13-reasoning-agents-evaluation.md) — ReAct, planning, tool calling, RAG variants, agent memory, planners, critics, multi-agent patterns, self-improving agents (Gödel Machine, DGM, Hyperagents, ADAS), Voyager, DreamCoder, FunSearch, AlphaEvolve, model stitching, TransLatent, and agent trajectory evaluation.
 3. [Attention and Memory](../dictionary/04-attention-memory.md) — KV cache, vector memory, context packing, and memory write/eviction policies.
 4. [Modern Extensions](../dictionary/18-modern-extensions.md) — MCP, A2A, context engineering, compaction, subagents, structured outputs, and agent evaluation.
 5. [Alignment, Safety, Security, and Privacy](../dictionary/17-alignment-safety-security.md) — prompt injection, tool poisoning, excessive agency, memory poisoning, tool permissions, sandboxing, and human approval gates.
@@ -65,7 +65,7 @@ Always measure on your own model, hardware, batch size, input length, output len
 
 1. [Classical, Convolutional, and Recurrent Architectures](../dictionary/02-classic-conv-rnn.md) — what came before and still works in constrained settings.
 2. [Classical Machine Learning](../dictionary/14-classical-ml.md) — trees, ensembles, clustering, dimensionality reduction, Bayesian methods, double descent, and calibration.
-3. [Symbolic AI and Search](../dictionary/15-symbolic-search.md) — logic, rules, solvers, planning, and optimization.
+3. [Symbolic AI and Search](../dictionary/15-symbolic-search.md) — logic, rules, solvers, planning, cognitive architectures (Soar, case-based reasoning, version spaces), active inference, and optimization.
 4. [Retrieval, Data, and Robotics](../dictionary/16-retrieval-data-robotics.md) — data pipelines, indexes, control, SLAM, and motion planning.
 5. [Video, Robotics, 3D, and Science](../dictionary/06-video-robotics-3d-domains.md) — world models, robot policies, sim-to-real transfer, domain randomization, learning to rank, protein language models, neural fields, forecasting, and scientific ML.
 

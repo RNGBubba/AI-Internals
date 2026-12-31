@@ -48,6 +48,12 @@ A coverage deep dive and its closure pass added 36 more entries across 12 files:
 - **Safety, governance, and transparency (file 17):** AI governance frameworks, system cards, AI impact assessment, datasheets for datasets, AI bill of materials, excessive agency, and tool poisoning.
 - **External knowledge (file 19):** coreference resolution, open information extraction, ontology learning, enterprise search, and data connectors.
 
+A further research pass added 15 entries across files 13, 15, and 18:
+
+- **Self-improvement and program discovery (file 13):** Gödel Machine, Darwin Gödel Machine, Hyperagents, Automated Design of Agentic Systems (ADAS), Voyager, DreamCoder and library learning, FunSearch, and AlphaEvolve.
+- **Cross-model representation analysis (file 13):** model stitching and TransLatent.
+- **Cognitive architectures and causal structure (files 15 and 18):** Soar, case-based reasoning, version spaces, active inference, and causal discovery.
+
 ## How names and variants are handled
 
 The seed list used many names for closely related things: model generations, optimizer variants, normalization flavors, quantization formats, and research families. This edition uses three practices:

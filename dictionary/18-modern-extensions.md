@@ -1555,6 +1555,39 @@ This file collects important AI internals that complement the core files. It foc
 
 ---
 
+<a id="causal-discovery"></a>
+### Causal Discovery
+
+**Family:** Causal inference › Structure learning  
+**Maturity:** Specialized  
+**Covers:** causal discovery, causal structure learning, structure learning, PC algorithm, FCI, GES, LiNGAM, NOTEARS, observational causal discovery, interventional causal discovery
+
+**What it does:** Infers a causal graph from data, usually observational and sometimes interventional. Constraint-based methods test conditional independencies, score-based methods search for a graph that fits the data, and functional methods use asymmetry assumptions to orient edges.
+
+**Improves:** Generates causal hypotheses when experiments are costly or impossible, and can identify a graph or equivalence class for adjustment, mechanism analysis, feature selection, or root-cause work. Interventional data and domain knowledge can orient more edges.
+
+**Makes worse:** Depends on strong assumptions that cannot all be verified from data: causal Markov, faithfulness, causal sufficiency, acyclicity, correct variables, and often linearity or non-Gaussianity. Errors in early tests propagate, observational methods usually recover only a Markov equivalence class, and large or noisy datasets can produce unstable graphs.
+
+**Pros:**
+- Makes causal assumptions explicit and returns a graph that can be checked and tested.
+- Can combine observational patterns with interventions and expert constraints.
+
+**Cons:**
+- Hidden confounders, selection bias, and faithfulness violations can reverse or invent edges.
+- Output may have undirected edges and does not estimate effects by itself.
+
+**Full description:** Causal discovery learns structure rather than estimating the effect of a known treatment. The PC algorithm starts with a complete undirected graph, removes edges when conditional independence tests support removal, and orients v-structures to return a completed partially directed acyclic graph. FCI uses similar tests but allows latent confounders and returns a partial ancestral graph, so more edges remain undirected. Greedy Equivalence Search adds and removes edges to maximize a score such as BIC over equivalence classes. LiNGAM exploits non-Gaussian linear mechanisms to identify a unique DAG under its assumptions, while NOTEARS formulates a continuous acyclicity penalty for gradient-based search. Interventional methods use randomized targets or known intervention sets to orient edges. All these methods depend on assumptions that real data often violate. Distinguish discovery from causal inference: a discovered graph still needs design, identification, and sensitivity analysis. Use discovery to form hypotheses for domain review and targeted experiments. Validate on simulated ground truth where possible and test stability under resampling.
+
+**Use it when:** You need candidate causal structure and can defend the required assumptions or add interventions and expert review.
+
+**Avoid it when:** Important confounders are unmeasured, data are small or noisy, or you need a causal effect without a justified design.
+
+**See also:** [Causal DAG and Structural Causal Models](#causal-dag-structural-causal-models); [Do-Calculus](#do-calculus); [Counterfactual Reasoning](#counterfactual-reasoning); [Instrumental Variables, Difference-in-Differences, and Regression Discontinuity](#quasi-experimental-causal-estimators); Causal Intervention
+
+**Sources:** Spirtes, Glymour & Scheines, *Causation, Prediction, and Search* (2nd ed., 2000); Chickering, *Optimal Structure Identification with Greedy Search* (JMLR 2002); Shimizu et al., *A Linear Non-Gaussian Acyclic Model for Causal Discovery* (JMLR 2006); Zheng et al., *DAGs with NO TEARS: Continuous Optimization for Structure Learning* (NeurIPS 2018).
+
+---
+
 <a id="do-calculus"></a>
 ### Do-Calculus
 

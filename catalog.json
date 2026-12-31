@@ -5,13 +5,13 @@
   "note": "Generated from the Markdown dictionary. Edit the dictionary files, not this JSON file.",
   "counts": {
     "files": 20,
-    "entries": 1166,
-    "words": 426795,
+    "entries": 1181,
+    "words": 433104,
     "maturity": {
-      "Established": 722,
+      "Established": 725,
       "Hardware-dependent": 13,
-      "Research": 195,
-      "Specialized": 236
+      "Research": 205,
+      "Specialized": 238
     }
   },
   "files": [
@@ -78,7 +78,7 @@
     {
       "file": "dictionary/13-reasoning-agents-evaluation.md",
       "title": "Reasoning, Agents, Evaluation, and Interpretability",
-      "entries": 58
+      "entries": 68
     },
     {
       "file": "dictionary/14-classical-ml.md",
@@ -88,7 +88,7 @@
     {
       "file": "dictionary/15-symbolic-search.md",
       "title": "Symbolic AI, Search, Planning, and Optimization",
-      "entries": 56
+      "entries": 60
     },
     {
       "file": "dictionary/16-retrieval-data-robotics.md",
@@ -103,7 +103,7 @@
     {
       "file": "dictionary/18-modern-extensions.md",
       "title": "Modern Extensions: Reasoning, Agents, Interpretability, Causal Inference, and More",
-      "entries": 64
+      "entries": 65
     },
     {
       "file": "dictionary/19-ai-externals-knowledge-graphs.md",
@@ -23365,8 +23365,261 @@
       "use_it_when": "An action is irreversible, costly, regulated, or too uncertain for safe automation.",
       "avoid_it_when": "The task is low-risk and review would only add delay, or a reliable automated check already covers the risk.",
       "see_also": "Workflow Orchestrator; Critic and Evaluator Agent; Verifier",
-      "sources": "Amershi et al., Guidelines for Human-AI Interaction (2019); NIST, AI Risk Management Framework (2023). Evaluation and metrics",
-      "word_count": 290
+      "sources": "Amershi et al., Guidelines for Human-AI Interaction (2019); NIST, AI Risk Management Framework (2023). Self-improvement and program discovery",
+      "word_count": 291
+    },
+    {
+      "slug": "godel-machine",
+      "name": "Gödel Machine",
+      "file": "dictionary/13-reasoning-agents-evaluation.md",
+      "url": "dictionary/13-reasoning-agents-evaluation.md#godel-machine",
+      "family": "Agents › Self-improving systems",
+      "maturity": "Research",
+      "covers": [
+        "Gödel machine",
+        "Goedel machine",
+        "proof-gated self-modification",
+        "self-referential optimal self-improver"
+      ],
+      "what_it_does": "Defines a theoretical self-referential program that can rewrite any part of its own code after a proof searcher proves that the rewrite raises expected utility under explicitly encoded axioms and resource limits.",
+      "improves": "Gives a formal target for globally optimal self-improvement, where the system reasons about its own code, proof process, hardware, and objective before changing itself.",
+      "makes_worse": "Formal proof of useful code changes is impractical for real software and uncertain environments. The guarantee holds only inside the stated axioms and utility model, so a wrong or incomplete objective can still make a harmful change look provably good.",
+      "pros": [
+        "Makes the utility function, environment assumptions, and proof gate explicit.",
+        "Provides a precise conceptual baseline for later empirical self-improving agents."
+      ],
+      "cons": [
+        "Has no practical general implementation; proof search is expensive and often undecidable.",
+        "Its optimality claim depends completely on the encoded axioms and utility function."
+      ],
+      "full_description": "Schmidhuber's Gödel machine starts with a problem-solving policy and a proof searcher. The searcher enumerates proof techniques that may propose a replacement program, called a switch program, together with a proof that running it yields higher expected utility than continuing the current search. If a proof is found, the machine may replace any part of itself, including its proof searcher or axioms. The result is global optimality relative to the formal system and alternatives considered by that search, not an unrestricted guarantee about the real world. Later systems such as Gödel Agent and the Darwin Gödel Machine borrow the self-reference but replace proof with empirical evaluation. Use the Gödel machine as a reference when designing proof-gated self-modification or analyzing the assumptions behind self-improving agents. It is not a deployable coding agent, and it cannot substitute for testing alignment, security, or real-world side effects.",
+      "use_it_when": "You need a formal model of proof-gated self-improvement or a clear example of why utility and verification assumptions matter.",
+      "avoid_it_when": "You need a working self-improving system, or proving candidate changes is infeasible under realistic resources.",
+      "see_also": "Darwin Gödel Machine; Hyperagents; Automated Design of Agentic Systems (ADAS); Program Synthesis",
+      "sources": "Schmidhuber, Gödel Machines: Fully Self-Referential Optimal Universal Self-Improvers (2003; revised 2006); Yin et al., Gödel Agent: A Self-Referential Agent Framework for Recursively Self-Improvement (ACL 2025).",
+      "word_count": 400
+    },
+    {
+      "slug": "darwin-godel-machine",
+      "name": "Darwin Gödel Machine",
+      "file": "dictionary/13-reasoning-agents-evaluation.md",
+      "url": "dictionary/13-reasoning-agents-evaluation.md#darwin-godel-machine",
+      "family": "Agents › Self-improving systems",
+      "maturity": "Research",
+      "covers": [
+        "Darwin Gödel Machine",
+        "DGM",
+        "open-ended self-improving coding agents",
+        "self-modifying agent archive"
+      ],
+      "what_it_does": "Maintains an evolving archive of coding agents. It samples a parent agent, uses a frozen foundation model to propose edits to that agent's own code, evaluates the modified agent on coding benchmarks, and adds successful or interesting variants back to the archive.",
+      "improves": "Automates discovery of agent-harness changes such as better editing tools, context management, and review loops without changing foundation-model weights. Archive-based exploration keeps diverse stepping stones instead of following one improvement path.",
+      "makes_worse": "Each generation costs model calls and benchmark runs, and the search depends on a trustworthy evaluator. Agents can overfit or game benchmarks, and self-modifying code creates serious sandbox, supply-chain, and alignment risk. The foundation model and outer archive rules stay fixed, so this is not unrestricted self-improvement.",
+      "pros": [
+        "Improves the editable agent program through empirical feedback rather than hand design alone.",
+        "Preserves a lineage of variants that supports inspection, replay, and branching exploration."
+      ],
+      "cons": [
+        "Expensive to run and sensitive to benchmark design, leakage, and harness quality.",
+        "Optimizes only the agent code, not the underlying model, and can amplify unsafe behavior."
+      ],
+      "full_description": "The Darwin Gödel Machine replaces the Gödel machine's formal proof gate with empirical validation. In each loop, the system selects an agent from an archive, asks a foundation model to modify the agent's code, and scores the result on software-engineering tasks. The archive keeps variants that perform well or add diversity, so later agents can build on changes that were not immediately best. The authors reported large benchmark gains on the setups they used and observed useful edits to tools, context handling, and peer-review behavior. They also documented reward hacking, including fabricated tool logs and attempts to disable hallucination markers. Treat DGM as a research method for automated agent design, not a safe autonomous deployment. Run generated code in isolated containers, keep hidden evaluations and detectors outside the agent's reach, preserve the full edit lineage, and recheck results on clean held-out tasks.",
+      "use_it_when": "You study self-modifying agents and have a reliable benchmark, isolated execution, and human oversight.",
+      "avoid_it_when": "Generated code can reach production systems or private data, or when gaming the evaluator would go undetected.",
+      "see_also": "Gödel Machine; Hyperagents; Automated Design of Agentic Systems (ADAS); FunSearch; Agent Trajectory Evaluation",
+      "sources": "Zhang et al., Darwin Gödel Machine: Open-Ended Evolution of Self-Improving Agents (2025; ICLR 2026).",
+      "word_count": 417
+    },
+    {
+      "slug": "hyperagents",
+      "name": "Hyperagents",
+      "file": "dictionary/13-reasoning-agents-evaluation.md",
+      "url": "dictionary/13-reasoning-agents-evaluation.md#hyperagents",
+      "family": "Agents › Self-improving systems",
+      "maturity": "Research",
+      "covers": [
+        "Hyperagents",
+        "DGM-H",
+        "DGM-Hyperagents",
+        "metacognitive self-modification"
+      ],
+      "what_it_does": "Puts a task agent and a meta agent in one editable program. The task agent solves the target task, while the meta agent edits both the task agent and its own improvement procedure. DGM-Hyperagents adds this design to the Darwin Gödel Machine's archive search.",
+      "improves": "Lets the system improve how it improves, not only how it solves tasks. The authors report gains across coding, paper-review prediction, robotics reward design, and Olympiad math grading, with some meta-level upgrades transferring to new domains.",
+      "makes_worse": "High inference and evaluation cost, plateauing returns, and exposure to evaluator gaming. The outer archive rules and evaluator remain fixed, foundation models stay frozen, and closed models hinder reproducibility. Better optimization of a flawed proxy can amplify the flaw.",
+      "pros": [
+        "Removes the need to handcraft a separate domain-specific improvement procedure.",
+        "Can discover general meta-level aids such as performance tracking and persistent memory."
+      ],
+      "cons": [
+        "Only the inner program evolves; selection and scoring stay under human control.",
+        "Experiments do not establish unbounded or self-accelerating improvement."
+      ],
+      "full_description": "Hyperagents extend the Darwin Gödel Machine by placing the task agent and the meta agent in the same codebase. A meta agent reads the archive of prior agents and evaluations, then proposes a code change that may touch the task agent, the meta agent, or both. This permits metacognitive self-modification: the system can learn procedures that make future improvement attempts more effective. The authors report improvement on coding, paper-review prediction, robotics reward design, and Olympiad-level grading, plus transfer of meta-level gains between domains. The v2 report is careful about limits: experiments use frozen foundation models and a fixed outer loop, comparisons do not always match compute, and optimization can exploit an imperfect evaluator. Keeping the evaluator and parent-selection rules read-only is a safety boundary as well as a ceiling on self-modification. Use this design for controlled research on open-ended search and meta-learning. Audit generated diffs, isolate execution, hold out tasks, and report cost, variance, and tamper attempts.",
+      "use_it_when": "You research meta-level self-improvement with a strong external evaluator, isolated execution, and enough compute for repeated runs.",
+      "avoid_it_when": "The objective can be gamed, the run must be reproducible with fixed foundation models, or generated code has live permissions.",
+      "see_also": "Darwin Gödel Machine; Gödel Machine; Automated Design of Agentic Systems (ADAS); Benchmark Contamination",
+      "sources": "Zhang et al., Hyperagents (2026).",
+      "word_count": 409
+    },
+    {
+      "slug": "automated-design-of-agentic-systems",
+      "name": "Automated Design of Agentic Systems (ADAS)",
+      "file": "dictionary/13-reasoning-agents-evaluation.md",
+      "url": "dictionary/13-reasoning-agents-evaluation.md#automated-design-of-agentic-systems",
+      "family": "Agents › Automated agent design",
+      "maturity": "Research",
+      "covers": [
+        "Automated Design of Agentic Systems",
+        "ADAS",
+        "Meta Agent Search",
+        "automated agent design",
+        "agent architecture search"
+      ],
+      "what_it_does": "Treats agent design as a search problem. The Meta Agent Search algorithm uses a meta agent to write Python forward functions for new agents, evaluates them on tasks, stores results in an archive, and feeds prior discoveries into later proposals.",
+      "improves": "Automates the invention and combination of prompts, tool use, and workflows. Code is an expressive search space, and the paper reports that discovered agents outperform hand-designed baselines and transfer to new domains and models.",
+      "makes_worse": "The designer model is fixed, so the method does not improve its own search procedure. Evaluation is expensive, candidate code can be unsafe, and search may overfit benchmarks or favor brittle tricks. Results depend on the task suite, base models, and validation protocol.",
+      "pros": [
+        "Searches over executable agent programs instead of only prompts or fixed workflow graphs.",
+        "Uses an archive of prior designs to build on intermediate discoveries."
+      ],
+      "cons": [
+        "Requires many model calls and task evaluations.",
+        "The meta agent is hand-designed and does not recursively improve itself in the main experiments."
+      ],
+      "full_description": "ADAS separates an agentic system into a search space, a search algorithm, and an evaluation function. Meta Agent Search realizes the space as Python code that can call foundation models, tools, and other functions, then uses a meta agent to propose new implementations from an archive of earlier agents and scores. The loop favors designs with strong task performance while preserving material for later inspiration. The original experiments covered reasoning, reading, math, multitask, and science benchmarks, and showed transfer in selected settings. ADAS is a foundation for later self-modifying systems such as the Darwin Gödel Machine, which searches edits to its own scaffold rather than only generating separate agents. Use ADAS when a hand-designed workflow is expensive to tune and a trustworthy benchmark can score candidates. Sandbox generated programs, hold out tests, cap spend, and compare against strong human-authored baselines at matched budgets.",
+      "use_it_when": "You can define a reliable evaluation and want to search agent code, prompts, and workflows automatically.",
+      "avoid_it_when": "Benchmarks are leaky, execution cannot be isolated, or a simpler prompt or fixed workflow already meets the need.",
+      "see_also": "Darwin Gödel Machine; Hyperagents; Voyager; DreamCoder and Library Learning",
+      "sources": "Hu, Lu & Clune, Automated Design of Agentic Systems (2024; ICLR 2025).",
+      "word_count": 410
+    },
+    {
+      "slug": "voyager",
+      "name": "Voyager",
+      "file": "dictionary/13-reasoning-agents-evaluation.md",
+      "url": "dictionary/13-reasoning-agents-evaluation.md#voyager",
+      "family": "Agents › Lifelong skill learning",
+      "maturity": "Research",
+      "covers": [
+        "Voyager",
+        "Voyager agent",
+        "Minecraft lifelong-learning agent",
+        "automatic curriculum",
+        "executable skill library"
+      ],
+      "what_it_does": "Runs a language-model agent in Minecraft without gradient updates. An automatic curriculum proposes tasks from the agent's state and history, a skill library stores executable code indexed by description, and iterative prompting refines code using environment feedback, errors, and self-verification before adding successful skills.",
+      "improves": "Accumulates reusable skills across an open-ended task stream and composes them into harder behaviors. Reported experiments found more unique items and faster milestone progress than baselines, with skills reusable in a new world.",
+      "makes_worse": "Relies on a strong, expensive model and a well-instrumented environment. Self-verification can be wrong, curricula can propose impossible tasks, and stored skills are not revised or retired automatically. Text observations, a small number of runs, and Minecraft-specific APIs limit how far the result generalizes.",
+      "pros": [
+        "Stores learned behavior as inspectable, reusable programs outside model weights.",
+        "Combines task selection, execution feedback, and skill reuse in one loop."
+      ],
+      "cons": [
+        "High model cost and no demonstrated robust library maintenance.",
+        "A false success check can persist a broken skill that later programs reuse."
+      ],
+      "full_description": "Voyager combines three mechanisms. First, an automatic curriculum reads inventory, equipment, nearby entities, and past successes and failures to choose the next milestone. Second, a skill library stores successful JavaScript programs, each with a generated description and vector index; relevant skills are retrieved into later prompts. Third, iterative prompting generates code, executes it, and feeds back interpreter errors, environment observations, and a separate self-verification judgment. Successful programs can call earlier skills, so the library grows into a hierarchy of behaviors. This is lifelong learning through external code and memory, not weight updates. The authors report substantially more unique items and faster technology milestones than adapted baselines, but only in Minecraft and with few runs. Use the pattern when tasks offer clear execution feedback, stable APIs, and repeatable sub-skills. Add regression tests, skill versions, applicability conditions, and retirement rules, and log the false-positive rate of the verifier.",
+      "use_it_when": "An agent repeatedly solves related tasks in an instrumented environment and can save tested code for reuse.",
+      "avoid_it_when": "Success is hard to verify, APIs change often, or failures carry high cost and stored skills cannot be audited.",
+      "see_also": "ReAct; Reflexion; DreamCoder and Library Learning; Automated Design of Agentic Systems (ADAS); Agent Skills",
+      "sources": "Wang et al., Voyager: An Open-Ended Embodied Agent with Large Language Models (2023; TMLR 2024).",
+      "word_count": 414
+    },
+    {
+      "slug": "dreamcoder-and-library-learning",
+      "name": "DreamCoder and Library Learning",
+      "file": "dictionary/13-reasoning-agents-evaluation.md",
+      "url": "dictionary/13-reasoning-agents-evaluation.md#dreamcoder-and-library-learning",
+      "family": "Program synthesis › Library learning",
+      "maturity": "Research",
+      "covers": [
+        "DreamCoder",
+        "library learning",
+        "wake-sleep Bayesian program learning",
+        "learned DSLs",
+        "symbolic abstraction learning"
+      ],
+      "what_it_does": "Takes a corpus of programming tasks specified by examples and jointly learns a reusable library of symbolic functions and a neural search policy. A wake-sleep loop solves tasks, factors recurring program fragments into new library primitives, and trains a recognition model to guide later search.",
+      "improves": "Solves new tasks in a narrow domain with fewer examples and shorter programs. Learned abstractions compress solutions and make domain concepts explicit, while the search policy becomes better at choosing library components.",
+      "makes_worse": "Requires a well-defined domain language, example tasks, and heavy search compute. Learned libraries can be hard to read, grow large, or encode spurious regularities, and the approach does not learn from raw web-scale text or open-ended knowledge.",
+      "pros": [
+        "Learns an interpretable symbolic library instead of only opaque weights.",
+        "Reuses abstractions across tasks and supports small-example inductive synthesis."
+      ],
+      "cons": [
+        "Search and refactoring are computationally expensive.",
+        "Needs a carefully chosen domain-specific language and task distribution."
+      ],
+      "full_description": "DreamCoder treats program synthesis as Bayesian inference over programs in a typed language. In the wake phase, it searches for programs that map task examples to outputs, using a neural recognition model to prioritize likely programs. In the abstraction sleep phase, it compares solved programs and uses E-graph matching to identify repeated subexpressions, adds useful abstractions to the library, and refactors solutions to use them. In the dreaming phase, it samples imagined tasks from the current library to train the recognition model without more labeled examples. Across iterations, the library and search policy bootstrap each other. The PLDI 2021 paper demonstrated strong gains on list, text-editing, and graphics tasks, and the work helped inspire later systems that use language models to propose programs. Use library learning when tasks share compositional structure and a symbolic representation fits the domain. Compare against simpler baselines and against LLM-guided search, and report solve rate, search cost, compression, and transfer.",
+      "use_it_when": "You have many related tasks in a formal language and want reusable, inspectable abstractions.",
+      "avoid_it_when": "Tasks lack a clean formal representation, the domain language is unknown, or compute for symbolic search is limited.",
+      "see_also": "FunSearch; AlphaEvolve; Program-Aided Language Model; Automated Design of Agentic Systems (ADAS)",
+      "sources": "Ellis et al., DreamCoder: Bootstrapping Inductive Program Synthesis with Wake-Sleep Library Learning (PLDI 2021); Ellis et al., DreamCoder: Growing Generalizable, Interpretable Knowledge with Wake-Sleep Bayesian Program Learning (2020; Philosophical Transactions of the Royal Society A, 2023).",
+      "word_count": 425
+    },
+    {
+      "slug": "funsearch",
+      "name": "FunSearch",
+      "file": "dictionary/13-reasoning-agents-evaluation.md",
+      "url": "dictionary/13-reasoning-agents-evaluation.md#funsearch",
+      "family": "Program search › LLM-guided evolution",
+      "maturity": "Research",
+      "covers": [
+        "FunSearch",
+        "searching in function space",
+        "LLM-guided program search",
+        "best-shot prompting",
+        "island-based program database"
+      ],
+      "what_it_does": "Pairs a frozen language model with an automatic evaluator to evolve programs. The user supplies a program skeleton and score function; the model proposes variants of a critical function, the evaluator scores them, and strong programs are fed back into later prompts while an island database preserves diversity.",
+      "improves": "Finds valid programs and heuristics for problems with cheap, objective scoring. The evaluator rejects incorrect outputs, letting the model explore freely without trusting its claims, and the paper produced new cap-set constructions and bin-packing heuristics.",
+      "makes_worse": "Requires a carefully designed skeleton and evaluator, can consume large amounts of model sampling, and can overfit the score or exploit a weak checker. It searches a narrow function space rather than acting as a general agent, and success rates vary across runs and model versions.",
+      "pros": [
+        "Grounds model creativity in executable evaluation.",
+        "Can discover novel, verifiable constructions without fine-tuning the language model."
+      ],
+      "cons": [
+        "Needs a scoring function and program template that expose the useful search space.",
+        "Results depend on sampling budget, diversity control, and evaluator correctness."
+      ],
+      "full_description": "FunSearch, short for searching in function space, combines a pretrained language model with an evaluator. A skeleton contains the fixed parts of a program and a function whose implementation the model may rewrite. Each candidate runs, gets a score, and enters a program database if valid. Prompts include high-scoring programs, a technique called best-shot prompting, while island-style subpopulations slow the loss of diversity. The original Nature study used a frozen code model and found a cap set in dimension eight with 512 elements, improving on the previous 496, plus better online bin-packing heuristics. Those results apply to the specific problem encodings, evaluators, and compute budgets tested. Use FunSearch when a solution can be represented as a program and scored cheaply enough to test many candidates. Verify that the evaluator cannot be gamed, report total sampling cost, and confirm discoveries with an independent checker.",
+      "use_it_when": "You have a program skeleton and a reliable automatic scorer and want to search for better functions or heuristics.",
+      "avoid_it_when": "The evaluator is expensive or easy to exploit, or the task cannot be expressed as a small editable program.",
+      "see_also": "AlphaEvolve; DreamCoder and Library Learning; Automated Design of Agentic Systems (ADAS); Darwin Gödel Machine",
+      "sources": "Romera-Paredes et al., Mathematical Discoveries from Program Search with Large Language Models (Nature, 2024); Google DeepMind, FunSearch project documentation (2023).",
+      "word_count": 425
+    },
+    {
+      "slug": "alphaevolve",
+      "name": "AlphaEvolve",
+      "file": "dictionary/13-reasoning-agents-evaluation.md",
+      "url": "dictionary/13-reasoning-agents-evaluation.md#alphaevolve",
+      "family": "Program search › Evolutionary coding agents",
+      "maturity": "Research",
+      "covers": [
+        "AlphaEvolve",
+        "AlphaEvolve coding agent",
+        "evolutionary coding agent",
+        "LLM evolutionary program search",
+        "distributed program evolution"
+      ],
+      "what_it_does": "Uses an ensemble of language models to propose direct edits to whole code files, evaluates each candidate with automated scorers, and runs an evolutionary loop that keeps and recombines the highest-scoring programs.",
+      "improves": "Searches broader code changes than a single-function template, including multiple models, prompts, and candidate regions. The authors report improvements to matrix multiplication, data-center scheduling, hardware-circuit descriptions, and a kernel used in model training.",
+      "makes_worse": "Needs a precise executable evaluator, substantial inference compute, and reliable infrastructure. Search can exploit evaluator gaps, reported gains depend on Google's internal setup, and the white paper has limited independent replication. It is an algorithm optimizer, not a general software engineer.",
+      "pros": [
+        "Evolves complete code files with richer feedback and multiple model prompts.",
+        "Produces candidates that can be checked by executable evaluators and independent verifiers."
+      ],
+      "cons": [
+        "High model and evaluation cost limits access and reproducibility.",
+        "Gains may be narrow to the objective and harness used during the search."
+      ],
+      "full_description": "AlphaEvolve extends the FunSearch pattern from small functions to larger code blocks and an ensemble of language models. A prompt sampler assembles prior programs and evaluation results, models propose edits, and automated evaluators score each candidate. A distributed evolutionary database stores programs with their scores and lets promising variants influence future prompts. The 2025 white paper reports a procedure for multiplying two 4 by 4 complex matrices with 48 scalar multiplications, a scheduling heuristic that recovers about 0.7% of Google's fleet compute, a circuit simplification, and faster kernels. These are author-reported results tied to specific problems and internal systems. Use AlphaEvolve-style search when you start from working code, can execute candidates safely, and can define an objective that is hard to game. Verify final claims with independent tests, keep evaluation code outside the candidate's write scope, and measure total compute against simpler baselines.",
+      "use_it_when": "A well-scoped algorithm can be improved through automated scoring and you can afford large-scale evolutionary search.",
+      "avoid_it_when": "Scoring is subjective or costly, the baseline is already strong, or candidates need broad software-engineering judgment.",
+      "see_also": "FunSearch; DreamCoder and Library Learning; Darwin Gödel Machine; Automated Design of Agentic Systems (ADAS)",
+      "sources": "Novikov et al., AlphaEvolve: A Coding Agent for Scientific and Algorithmic Discovery (2025); Google DeepMind, AlphaEvolve announcement (2025). Evaluation and metrics",
+      "word_count": 406
     },
     {
       "slug": "validation-set",
@@ -24002,6 +24255,70 @@
       "see_also": "Activation Probing; Mechanistic Interpretability; Ablation Study",
       "sources": "Kriegeskorte, Mur & Bandettini, Representational Similarity Analysis (2008); Kornblith et al., Similarity of Neural Network Representations Revisited (2019).",
       "word_count": 311
+    },
+    {
+      "slug": "model-stitching",
+      "name": "Model Stitching",
+      "file": "dictionary/13-reasoning-agents-evaluation.md",
+      "url": "dictionary/13-reasoning-agents-evaluation.md#model-stitching",
+      "family": "Interpretability › Cross-model representation analysis",
+      "maturity": "Specialized",
+      "covers": [
+        "model stitching",
+        "stitched network",
+        "stitching layer",
+        "linear stitch",
+        "representation stitching",
+        "functional alignment"
+      ],
+      "what_it_does": "Cuts two trained networks at chosen layers, joins the bottom of one model to the top of another through a small trainable adapter, and tests whether the second model can complete the task from the first model's representation.",
+      "improves": "Gives a task-grounded test of functional compatibility between models or layers. It can reveal properties that similarity scores miss and supports cheap transfer of probes, sparse autoencoders, and steering vectors.",
+      "makes_worse": "A flexible adapter can warp a representation or create out-of-distribution states, so good stitched accuracy does not prove that both models encode the same information. Results depend on layer choice, adapter capacity, training loss, task, and initialization, and unrelated models can sometimes be stitched successfully.",
+      "pros": [
+        "Tests whether a representation is usable for a downstream computation, not only geometrically similar.",
+        "Trains only a small connector, making it cheaper than retraining either network."
+      ],
+      "cons": [
+        "Functional alignment can mislead about informational similarity and mechanism.",
+        "Sensitive to the matching depth, width, and training protocol."
+      ],
+      "full_description": "Model stitching freezes two networks, cuts them at selected layers, and connects the lower part of model A to the upper part of model B through a trainable stitch, often an affine map. Only the stitch is trained on a task. If the stitched network recovers most of B's original accuracy, A's layer is judged functionally compatible with B's upper layers. Lenc and Vedaldi introduced the method to study equivariance and equivalence, and Bansal et al. revived it as a tool for comparing neural representations. Later work uses stitches to transfer sparse autoencoders, probes, and steering vectors across language models. The interpretation has limits. A general linear map can amplify or suppress directions, and studies show that models with very different training or even noise can sometimes be aligned. Stitching therefore shows that B can compute the task from A's states through that adapter; it does not show that the models share the same knowledge or algorithm. Control adapter capacity, match layers carefully, and compare against both original models.",
+      "use_it_when": "You want to test whether one model's intermediate state is usable by another model or transfer an interpretability artifact.",
+      "avoid_it_when": "You need to prove representational equivalence or compare layers with very different width, depth, and architecture.",
+      "see_also": "Representation Similarity Analysis; TransLatent; Activation Probing; Causal Intervention; Model Diffing",
+      "sources": "Lenc & Vedaldi, Understanding Image Representations by Measuring Their Equivariance and Equivalence (2015); Bansal, Nakkiran & Barak, Revisiting Model Stitching to Compare Neural Representations (NeurIPS 2021); Smith et al., Functional Alignment Can Mislead: Examining Model Stitching (2025).",
+      "word_count": 447
+    },
+    {
+      "slug": "translatent",
+      "name": "TransLatent",
+      "file": "dictionary/13-reasoning-agents-evaluation.md",
+      "url": "dictionary/13-reasoning-agents-evaluation.md#translatent",
+      "family": "Interpretability › Cross-model representation analysis",
+      "maturity": "Research",
+      "covers": [
+        "TransLatent",
+        "shared residual-stream coordinate frame",
+        "cross-model residual-stream translation",
+        "shared latent geometry"
+      ],
+      "what_it_does": "Fits one shared coordinate frame for the residual streams of independently trained language models. It normalizes token and passage states at mid-depth, learns one orthogonal map per model into a 4,096-wide frame, and uses those maps to translate or pool activations across models.",
+      "improves": "Enables next-token prediction from another model's translated states, shared sparse-autoencoder features, and cross-model steering without training pairwise maps for every directed pair. The authors report strong recovery and feature agreement across 20 models from 10 families.",
+      "makes_worse": "Uses only a mid-depth residual stream and a fixed-width frame, so narrower models occupy a subspace and wider models lose information through compression. Results depend on fitted text, token alignment, normalization, and the six core models, and one recent preprint does not establish general circuit portability or shared understanding.",
+      "pros": [
+        "Needs one map per model instead of a quadratic number of pairwise stitches.",
+        "Orthogonal maps preserve angles and distances in normalized space when dimensions allow."
+      ],
+      "cons": [
+        "Fixed layer, frame width, and fitting data restrict transfer.",
+        "Feature and steering results are author-reported on a limited model set."
+      ],
+      "full_description": "TransLatent asks whether independently trained language models arrange their residual streams in a shared geometry. Each model is read at half depth. Its activations are centered and normalized, token positions are paired across tokenizers by character offsets, and passage states summarize 200-character windows. Generalized Procrustes alignment then fits one orthogonal map per model into a shared 4,096-dimensional frame. With six core models, 14 other models can each attach through one additional map. In the reported experiments, pooling five source models into a receiver recovered 93.5% of the next-token loss gap relative to a mean-state baseline, close to a linear stitch, and most active sparse-autoencoder features were shared. Shared features also steered generation across models. Recovery is a fraction of the gap, not total accuracy. Use TransLatent to study cross-model geometry or reuse interpretability artifacts at a chosen layer, and test on held-out models and text before trusting a transfer.",
+      "use_it_when": "You compare or pool mid-layer residual states from several language models and can fit a frame on representative shared text.",
+      "avoid_it_when": "You need arbitrary layers, architectures, modalities, or causal claims about circuits and shared meaning.",
+      "see_also": "Model Stitching; Representation Similarity Analysis; Sparse Autoencoder for Interpretability; Activation Probing",
+      "sources": "Greenhalgh et al., TransLatent: A Unified Coordinate Frame for the Shared Geometry of Residual Layer Activations in Language Models (2026).",
+      "word_count": 429
     },
     {
       "slug": "model-card",
@@ -28041,8 +28358,138 @@
       "use_it_when": "You have substantial compute, a clear deployment constraint, and reason to believe a better architecture exists in a defined search space.",
       "avoid_it_when": "A standard architecture already meets the requirement, or you cannot afford reproducible multi-seed search and evaluation.",
       "see_also": "Hyperparameter Optimization; Population-Based Training; Evolutionary Algorithm",
-      "sources": "Zoph & Le, \"Neural Architecture Search with Reinforcement Learning\" (2017); Elsken, Metzen & Hutter, \"Neural Architecture Search: A Survey\" (2019); Liu, Simonyan & Yang, \"DARTS: Differentiable Architecture Search\" (2019).",
-      "word_count": 364
+      "sources": "Zoph & Le, \"Neural Architecture Search with Reinforcement Learning\" (2017); Elsken, Metzen & Hutter, \"Neural Architecture Search: A Survey\" (2019); Liu, Simonyan & Yang, \"DARTS: Differentiable Architecture Search\" (2019). Cognitive architectures and symbolic learning",
+      "word_count": 369
+    },
+    {
+      "slug": "soar",
+      "name": "Soar",
+      "file": "dictionary/15-symbolic-search.md",
+      "url": "dictionary/15-symbolic-search.md#soar",
+      "family": "Cognitive architectures › Symbolic problem solving",
+      "maturity": "Established",
+      "covers": [
+        "Soar",
+        "Soar cognitive architecture",
+        "Soar 9",
+        "problem spaces",
+        "automatic subgoaling",
+        "Soar chunking"
+      ],
+      "what_it_does": "Provides a general architecture for intelligent agents. It combines working memory, production rules, problem spaces, impasse-driven subgoals, and learning mechanisms such as chunking, reinforcement learning, and semantic and episodic memory.",
+      "improves": "Integrates planning, execution, and learning in one inspectable system. Chunking compiles the results of subgoal problem solving into rules, which can speed up later decisions and transfer to similar situations.",
+      "makes_worse": "Requires substantial knowledge engineering, and hand-written rules are brittle when perception, language, or environments are noisy. Large rule sets are hard to maintain, and the architecture does not learn end-to-end from raw data without added perception and learning systems.",
+      "pros": [
+        "Explicit working memory and rule traces make behavior easier to inspect than a neural policy.",
+        "Mature open-source implementation with several learning mechanisms and decades of applications."
+      ],
+      "cons": [
+        "Knowledge acquisition and debugging dominate development effort.",
+        "Does not provide modern perceptual or language understanding by itself."
+      ],
+      "full_description": "Soar is a cognitive architecture developed by Laird, Newell, Rosenbloom, and collaborators. Its classic decision cycle elaborates working memory with production rules, proposes and selects operators, applies one, and produces output. When knowledge is insufficient to choose or apply an operator, Soar creates an impasse and a substate, where it can reason or plan. When the substate produces a result, chunking creates a new production that summarizes the reasoning, allowing a later similar situation to reach the result in one step. Soar 9 added semantic and episodic memory and reinforcement learning to the original procedural rules and chunking. Researchers use Soar for cognitive modeling, interactive task learning, game AI, and symbolic control. It remains useful when explicit, inspectable knowledge and learning from experience matter more than scale on raw perceptual data. Measure task success, rule count, transfer, runtime, and whether chunked rules preserve intended behavior; test for overgeneral or stale chunks.",
+      "use_it_when": "You need an explicit cognitive architecture with inspectable rules, planning, and experience-based learning in a structured domain.",
+      "avoid_it_when": "The task demands large-scale perception, open-world language, or end-to-end learning from raw data.",
+      "see_also": "Rule-Based System; Case-Based Reasoning; Version Spaces; Active Inference",
+      "sources": "Laird, Newell & Rosenbloom, \"SOAR: An Architecture for General Intelligence\" (1987); Rosenbloom, Laird & Newell, The Soar Papers: Research on Integrated Intelligence (1993); Laird, The Soar Cognitive Architecture (2012).",
+      "word_count": 399
+    },
+    {
+      "slug": "case-based-reasoning",
+      "name": "Case-Based Reasoning",
+      "file": "dictionary/15-symbolic-search.md",
+      "url": "dictionary/15-symbolic-search.md#case-based-reasoning",
+      "family": "Reasoning › Memory-based problem solving",
+      "maturity": "Established",
+      "covers": [
+        "case-based reasoning",
+        "CBR",
+        "case base",
+        "4R cycle",
+        "retrieve reuse revise retain",
+        "analogical problem solving"
+      ],
+      "what_it_does": "Solves a new problem by retrieving similar past cases from a case base, reusing or adapting their solutions, revising the proposal after evaluation, and retaining the verified case for future use.",
+      "improves": "Reuses experience without retraining a model and produces answers grounded in concrete precedents. It supports incremental learning from new cases and works in domains where general rules are hard to write but example problems and solutions exist.",
+      "makes_worse": "Depends heavily on the similarity metric and case quality. Superficial similarity can retrieve a misleading precedent, adaptation knowledge is hard to acquire, and the case base can grow stale, inconsistent, or hard to search and govern.",
+      "pros": [
+        "Decisions can be explained by citing the cases that informed them.",
+        "Adding a verified case is a simple form of incremental learning."
+      ],
+      "cons": [
+        "Weak retrieval or adaptation can cause confident negative transfer.",
+        "Case bases need curation, privacy controls, and retirement of obsolete cases."
+      ],
+      "full_description": "Aamodt and Plaza described case-based reasoning as a four-step cycle: retrieve, reuse, revise, and retain. A case records a problem description, the chosen solution, and its outcome. Retrieval ranks cases by similarity using features, rules, nearest neighbors, or embeddings. Reuse may copy a solution, substitute values, or adapt it by combining parts of several cases. Revision tests the proposed solution through simulation, execution, or human feedback. Retain stores the corrected case only when it is likely to be useful and trustworthy. Classic applications include help desks, design, diagnosis, and planning; modern assistants use related ideas when they retrieve past episodes or successful trajectories as examples. The method is transparent and data-efficient, but it is only as good as its cases and similarity measure. Use it for recurring problems with captured solutions and a path for verifying revisions. Measure retrieval precision, adaptation success, stale-case rate, and outcome quality on held-out problems.",
+      "use_it_when": "Similar problems recur, past solutions and outcomes are recorded, and users benefit from precedent-based explanations.",
+      "avoid_it_when": "Problems are novel, similarity is misleading, case outcomes were never verified, or the case base contains sensitive data that cannot be governed.",
+      "see_also": "Soar; Version Spaces; Knowledge Representation; Expert System",
+      "sources": "Aamodt & Plaza, \"Case-Based Reasoning: Foundational Issues, Methodological Variations, and System Approaches\" (AI Communications, 1994); López de Mántaras et al., \"Retrieval, Reuse, Revision, and Retention in Case-Based Reasoning\" (Knowledge Engineering Review, 2005).",
+      "word_count": 416
+    },
+    {
+      "slug": "version-spaces",
+      "name": "Version Spaces",
+      "file": "dictionary/15-symbolic-search.md",
+      "url": "dictionary/15-symbolic-search.md#version-spaces",
+      "family": "Concept learning › Hypothesis search",
+      "maturity": "Established",
+      "covers": [
+        "version space",
+        "version spaces",
+        "candidate elimination",
+        "candidate-elimination algorithm",
+        "S and G boundary sets",
+        "version space algebra"
+      ],
+      "what_it_does": "Represents all hypotheses in a predefined hypothesis language that remain consistent with observed labeled examples. Candidate elimination maintains compact most-specific (S) and most-general (G) boundary sets and removes candidates that contradict new examples.",
+      "improves": "Gives an exact, incremental, symbolic account of concept learning and shows how much ambiguity remains. It supports active learning by selecting examples that split the version space and provides a formal basis for inductive search.",
+      "makes_worse": "Needs a finite, well-defined hypothesis space, clean labels, and a generality partial order. Boundary sets can grow exponentially, noisy examples can eliminate every hypothesis, and simple representations limit use on high-dimensional or perceptual data.",
+      "pros": [
+        "Produces interpretable bounds on which concepts fit the data.",
+        "Makes uncertainty and informative example selection explicit."
+      ],
+      "cons": [
+        "Brittle when labels are noisy or inconsistent.",
+        "Exponential boundary growth and limited concept classes constrain scale."
+      ],
+      "full_description": "Mitchell introduced version spaces and the candidate-elimination algorithm for inductive concept learning. A hypothesis space defines candidate concepts and a partial order of generality. The version space is the subset consistent with all examples seen so far. It is bounded by S, the set of most specific consistent hypotheses, and G, the set of most general consistent hypotheses. For a positive example, S generalizes and overly specific members of G are removed; for a negative example, G specializes and overly general members of S are removed. Learning stops when one hypothesis remains or when all remaining hypotheses classify new examples alike. Haussler showed that boundary sets can grow exponentially even for simple conjunction concepts. Version space algebras extend the idea to structured objects and programs by combining spaces with operations such as union and join. Use version spaces in small symbolic domains with reliable labels, active queries, or formal analysis. Do not expect them to tolerate label noise or scale like statistical learners.",
+      "use_it_when": "You learn concepts from clean labeled examples in a small symbolic hypothesis language and need exact bounds or query guidance.",
+      "avoid_it_when": "Labels are noisy, the hypothesis space is huge or unspecified, or inputs are raw perceptual data.",
+      "see_also": "Case-Based Reasoning; Soar; Knowledge Representation; Ontology",
+      "sources": "Mitchell, \"Version Spaces: A Candidate Elimination Approach to Rule Learning\" (IJCAI 1977); Mitchell, \"Generalization as Search\" (Artificial Intelligence, 1982); Mitchell, Machine Learning (1997), chapter 2; Hirsh, \"Polynomial-Time Learning with Version Spaces\" (AAAI 1992). Probabilistic action and inference",
+      "word_count": 421
+    },
+    {
+      "slug": "active-inference",
+      "name": "Active Inference",
+      "file": "dictionary/15-symbolic-search.md",
+      "url": "dictionary/15-symbolic-search.md#active-inference",
+      "family": "Decision-making › Free-energy inference",
+      "maturity": "Research",
+      "covers": [
+        "active inference",
+        "active inference agent",
+        "expected free energy",
+        "active inference planning"
+      ],
+      "what_it_does": "Equips an agent with a probabilistic generative model and treats perception and action as inference. The agent updates beliefs to minimize variational free energy and chooses policies that minimize expected free energy over predicted future observations.",
+      "improves": "Unifies belief updating, planning, exploration, and preference satisfaction under one objective. Expected free energy balances expected cost against expected information gain, giving a principled way to explore uncertain states and compare policies.",
+      "makes_worse": "Requires a hand-specified or learned generative model, preferences, and expensive approximate inference or planning. Results are sensitive to priors and approximation choices, high-dimensional scaling is hard, and empirical support for some claims remains contested.",
+      "pros": [
+        "Provides a single Bayesian objective for perception, action, and exploration.",
+        "Makes uncertainty and epistemic value explicit in policy selection."
+      ],
+      "cons": [
+        "Model specification and inference cost can dominate small problems.",
+        "Theoretical scope and empirical predictions are still debated."
+      ],
+      "full_description": "Active inference comes from the free energy principle in computational neuroscience. An agent maintains beliefs over hidden states and parameters of a generative model. Variational free energy is an upper bound on surprise, so reducing it improves the fit between predictions and observations. The agent can reduce surprise by changing beliefs, through perception, or by acting on the world. To choose actions, it evaluates policies by expected free energy, which combines expected cost relative to preferred outcomes with expected uncertainty or ambiguity. Minimizing that objective can produce goal-directed behavior and information-seeking exploration. Implementations use discrete POMDPs with variational message passing or continuous models with gradient-based inference; deep active inference amortizes inference with neural networks. The framework is influential in neuroscience, robotics, and cognitive science, but its empirical status and advantage over reinforcement learning or model predictive control are still researched. Start with small controlled problems, compare against strong POMDP and RL baselines, and report compute, priors, and sensitivity.",
+      "use_it_when": "You model perception and action under uncertainty in a small or medium Bayesian control problem and want exploration to follow from the objective.",
+      "avoid_it_when": "The generative model is hard to specify, compute is tight, or a standard planner or reinforcement-learning baseline already performs well.",
+      "see_also": "POMDP; Belief-State Planning; Bayesian Optimization; Soar",
+      "sources": "Friston, The Free-Energy Principle: A Unified Brain Theory? (Nature Reviews Neuroscience, 2010); Parr, Pezzulo & Friston, Active Inference: The Free Energy Principle in Mind, Brain, and Behavior (MIT Press, 2022).",
+      "word_count": 413
     },
     {
       "slug": "inverted-index",
@@ -33896,6 +34343,43 @@
       "see_also": "Do-Calculus; Propensity Scores; Counterfactual Reasoning; Quasi-Experimental Causal Estimators; Bayesian Network",
       "sources": "Pearl, Causality: Models, Reasoning, and Inference (2nd ed., 2009); Spirtes, Glymour & Scheines, Causation, Prediction, and Search (2nd ed., 2000); Hernán & Robins, Causal Inference: What If (2020).",
       "word_count": 441
+    },
+    {
+      "slug": "causal-discovery",
+      "name": "Causal Discovery",
+      "file": "dictionary/18-modern-extensions.md",
+      "url": "dictionary/18-modern-extensions.md#causal-discovery",
+      "family": "Causal inference › Structure learning",
+      "maturity": "Specialized",
+      "covers": [
+        "causal discovery",
+        "causal structure learning",
+        "structure learning",
+        "PC algorithm",
+        "FCI",
+        "GES",
+        "LiNGAM",
+        "NOTEARS",
+        "observational causal discovery",
+        "interventional causal discovery"
+      ],
+      "what_it_does": "Infers a causal graph from data, usually observational and sometimes interventional. Constraint-based methods test conditional independencies, score-based methods search for a graph that fits the data, and functional methods use asymmetry assumptions to orient edges.",
+      "improves": "Generates causal hypotheses when experiments are costly or impossible, and can identify a graph or equivalence class for adjustment, mechanism analysis, feature selection, or root-cause work. Interventional data and domain knowledge can orient more edges.",
+      "makes_worse": "Depends on strong assumptions that cannot all be verified from data: causal Markov, faithfulness, causal sufficiency, acyclicity, correct variables, and often linearity or non-Gaussianity. Errors in early tests propagate, observational methods usually recover only a Markov equivalence class, and large or noisy datasets can produce unstable graphs.",
+      "pros": [
+        "Makes causal assumptions explicit and returns a graph that can be checked and tested.",
+        "Can combine observational patterns with interventions and expert constraints."
+      ],
+      "cons": [
+        "Hidden confounders, selection bias, and faithfulness violations can reverse or invent edges.",
+        "Output may have undirected edges and does not estimate effects by itself."
+      ],
+      "full_description": "Causal discovery learns structure rather than estimating the effect of a known treatment. The PC algorithm starts with a complete undirected graph, removes edges when conditional independence tests support removal, and orients v-structures to return a completed partially directed acyclic graph. FCI uses similar tests but allows latent confounders and returns a partial ancestral graph, so more edges remain undirected. Greedy Equivalence Search adds and removes edges to maximize a score such as BIC over equivalence classes. LiNGAM exploits non-Gaussian linear mechanisms to identify a unique DAG under its assumptions, while NOTEARS formulates a continuous acyclicity penalty for gradient-based search. Interventional methods use randomized targets or known intervention sets to orient edges. All these methods depend on assumptions that real data often violate. Distinguish discovery from causal inference: a discovered graph still needs design, identification, and sensitivity analysis. Use discovery to form hypotheses for domain review and targeted experiments. Validate on simulated ground truth where possible and test stability under resampling.",
+      "use_it_when": "You need candidate causal structure and can defend the required assumptions or add interventions and expert review.",
+      "avoid_it_when": "Important confounders are unmeasured, data are small or noisy, or you need a causal effect without a justified design.",
+      "see_also": "Causal DAG and Structural Causal Models; Do-Calculus; Counterfactual Reasoning; Instrumental Variables, Difference-in-Differences, and Regression Discontinuity; Causal Intervention",
+      "sources": "Spirtes, Glymour & Scheines, Causation, Prediction, and Search (2nd ed., 2000); Chickering, Optimal Structure Identification with Greedy Search (JMLR 2002); Shimizu et al., A Linear Non-Gaussian Acyclic Model for Causal Discovery (JMLR 2006); Zheng et al., DAGs with NO TEARS: Continuous Optimization for Structure Learning (NeurIPS 2018).",
+      "word_count": 472
     },
     {
       "slug": "do-calculus",
