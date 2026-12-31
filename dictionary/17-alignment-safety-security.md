@@ -1747,3 +1747,231 @@ Entries focus on mechanisms and trade-offs. Alignment research is labeled **Rese
 **See also:** [Safety Case](#safety-case), [Agent Action Monitoring](#agent-action-monitoring), [Watermarking](#watermarking), [Structured Access](#structured-access).
 
 **Sources:** NIST, *Computer Security Incident Handling Guide (SP 800-61 Rev. 2)* (2012); NIST, *AI Risk Management Framework (AI RMF 1.0)* (2023); AI Incident Database, Responsible AI Collaborative (accessed 2026).
+
+<a id="ai-governance-frameworks"></a>
+### AI Governance Frameworks
+
+**Family:** Governance › Policy and management systems  
+**Maturity:** Specialized  
+**Covers:** AI governance, AI governance frameworks, AI risk management, responsible AI, NIST AI RMF, ISO/IEC 42001, EU AI Act, AI management system
+
+**What it does:** Organizes roles, policies, risk assessment, controls, documentation, and monitoring across the AI lifecycle so an organization can show how it identifies and manages AI risk.
+
+**Improves:** Gives leaders and auditors a shared structure for accountability, risk registers, evidence, and improvement. It helps connect technical controls and model evaluations to legal, ethical, and operational obligations.
+
+**Makes worse:** Frameworks can become paperwork exercises detached from real system behavior. They use broad language, change over time, and do not guarantee that a model is safe or compliant in a specific jurisdiction.
+
+**Pros:**
+- Creates clear ownership, review cycles, and evidence trails for AI systems.
+- Helps teams compare risks across projects and plan controls before deployment.
+- Provides a common language for engineering, legal, and compliance teams.
+
+**Cons:**
+- Does not enforce technical behavior by itself; controls can be box-ticking.
+- Requires ongoing effort to map framework language to real systems and data.
+- Regulations and standards change, so legal claims need current review.
+
+**Full description:** An AI governance framework defines the management system around AI work. NIST's AI Risk Management Framework organizes work into govern, map, measure, and manage functions. ISO/IEC 42001 specifies requirements for an AI management system, including policy, roles, risk treatment, and continual improvement. The EU AI Act sets risk-based legal duties for certain uses and providers. These documents are complementary but not interchangeable. A useful program inventories systems and use cases, assesses who is affected, records risks and mitigations, assigns owners, sets approval and monitoring gates, and keeps evidence that controls operated. Keep the framework tied to real system telemetry, evaluations, and incident reviews; otherwise it becomes shelfware. For small teams, start with a lightweight register and a few high-risk use cases instead of copying the full structure at once. Verify current legal requirements with qualified counsel, and measure open risks, overdue reviews, control coverage, and repeat incidents.
+
+**Use it when:** You need a structured, auditable way to manage AI risk across projects or prepare for external review.
+
+**Avoid it when:** A framework is being used as a substitute for testing real system behavior or for legal advice.
+
+**See also:** [AI Impact Assessment](#ai-impact-assessment), [System Card](#system-card), [Safety Case](#safety-case), [AI Incident Response](#ai-incident-response)
+
+**Sources:** NIST, *AI Risk Management Framework (AI RMF 1.0)* (2023); ISO/IEC 42001:2023, *Information technology — Artificial intelligence — Management system* (2023); European Union, *Regulation (EU) 2024/1689 (AI Act)* (2024).
+
+<a id="system-card"></a>
+### System Card
+
+**Family:** Governance › Transparency reporting  
+**Maturity:** Specialized  
+**Covers:** system card, model system card, deployment disclosure, product safety card, AI system card, transparency report
+
+**What it does:** Documents a deployed AI system that combines models, prompts, retrieval, tools, and safety controls: intended use, evaluations, known limitations, safety mitigations, incident handling, and major changes.
+
+**Improves:** Gives users, auditors, and decision makers a single account of how a product behaves and what was tested. It extends model cards from a bare model to the real system people use.
+
+**Makes worse:** A system card can become marketing copy, go stale after silent changes, or omit failures that matter. Publishing details can also reveal attack surfaces, and the document is not independent evidence that the system is safe.
+
+**Pros:**
+- Covers system-level behavior such as tools, memory, and guardrails, not only the base model.
+- Creates a record that supports customer review, incident response, and governance.
+
+**Cons:**
+- Self-reported and hard to verify without access to logs and evaluation data.
+- Needs versioning and updates whenever models, prompts, or tools change.
+- Can expose useful information to attackers if it lists controls in detail.
+
+**Full description:** A system card is the product-level sibling of a model card. It explains what the AI system is for, which models and external components it uses, how it was evaluated, what safety filters and permissions apply, and what users should not rely on it for. It should describe system boundaries and known failure modes, including failures introduced by retrieval, tools, or agent actions. A useful card separates evaluated claims from marketing claims and gives dates, versions, and evaluation methods. Publish updates when behavior changes, because a card for an older model or prompt can mislead. Review the card with security and legal teams: a public card must not expose secrets, internal endpoints, or bypass instructions. Use system cards for customer due diligence, internal risk review, and incident learning. Avoid treating a card as a substitute for independent red teaming or continuous monitoring. Measure version coverage, stale claims, and whether reported limitations match observed incidents.
+
+**Use it when:** You deploy a multi-component AI product and need clear, versioned transparency for users and reviewers.
+
+**Avoid it when:** You would publish marketing claims without evaluation evidence, or you cannot keep the document current.
+
+**See also:** [AI Governance Frameworks](#ai-governance-frameworks), [AI Impact Assessment](#ai-impact-assessment), [Evaluation Awareness](#evaluation-awareness), [Safety Case](#safety-case)
+
+**Sources:** Mitchell et al., *Model Cards for Model Reporting* (2019); OpenAI, *GPT-4 System Card* (2023).
+
+<a id="ai-impact-assessment"></a>
+### AI Impact Assessment
+
+**Family:** Governance › Risk assessment  
+**Maturity:** Specialized  
+**Covers:** AI impact assessment, algorithmic impact assessment, AIIA, human rights impact assessment, AI risk assessment, stakeholder impact review
+
+**What it does:** Examines who may be affected by an AI system and how, including privacy, safety, rights, accessibility, environmental, and distributional effects, then records mitigations, trade-offs, and monitoring plans.
+
+**Improves:** Surfaces harms and affected groups before deployment, when design changes are cheaper. It adds context that model benchmarks miss and gives decision makers evidence for approval conditions.
+
+**Makes worse:** The process is judgment-based and can be slow, subjective, or captured by the project owner. A completed assessment does not guarantee that harms stop or that affected communities were heard.
+
+**Pros:**
+- Looks at real-world consequences for people and groups, not only model metrics.
+- Creates a documented basis for mitigation, consultation, and post-launch monitoring.
+- Can reveal environmental, accessibility, and rights issues that security reviews skip.
+
+**Cons:**
+- Needs access to affected stakeholders and domain expertise that teams often lack.
+- Predictions are uncertain, and scoring methods can hide hard trade-offs.
+- Can become a one-time form rather than a living risk review.
+
+**Full description:** An AI impact assessment is a structured review of how an AI system could change outcomes for people and institutions. Start with purpose, context, and the decisions or actions the system influences. Identify affected groups, including people who never interact with the model directly. Review potential harms such as inaccurate decisions, privacy loss, exclusion, manipulation, safety failures, and environmental cost. For each material risk, record likelihood, severity, evidence, mitigation, owner, and residual risk. Consultation with users, workers, or communities can reveal effects that internal teams miss. Set review triggers for major model, data, tool, or policy changes and monitor for harms after launch. The assessment should inform go/no-go decisions, not merely accompany them. Use it for higher-risk deployments, public-sector systems, and products that affect access to services or opportunities. Avoid treating it as a checklist completed after the design is fixed. Measure follow-through on mitigations and whether monitoring finds the harms the assessment predicted.
+
+**Use it when:** A system may materially affect people, rights, access, safety, or the environment.
+
+**Avoid it when:** It is done only to produce a document and no one has authority to change the launch decision.
+
+**See also:** [AI Governance Frameworks](#ai-governance-frameworks), [System Card](#system-card), [Datasheets for Datasets](#datasheets-for-datasets), [Safety Case](#safety-case)
+
+**Sources:** Reisman et al., *Algorithmic Impact Assessments: A Practical Framework for Public Agency Accountability* (2017); NIST, *AI Risk Management Framework (AI RMF 1.0)* (2023).
+
+<a id="datasheets-for-datasets"></a>
+### Datasheets for Datasets
+
+**Family:** Governance › Transparency documentation  
+**Maturity:** Established  
+**Covers:** datasheets for datasets, dataset datasheet, data statement, dataset documentation, data card, dataset transparency
+
+**What it does:** Documents a dataset's motivation, composition, collection process, preprocessing and labeling, recommended and discouraged uses, distribution, and maintenance.
+
+**Improves:** Helps users judge whether a dataset fits a task, supports reproducibility, and exposes gaps that affect bias, consent, and licensing. It gives auditors a starting point for data provenance and quality review.
+
+**Makes worse:** A datasheet is self-reported and can become stale as data changes. It may be vague, omit sensitive lineage, or become a compliance form that does not reveal real quality problems.
+
+**Pros:**
+- Standard structure makes dataset claims easier to compare and review.
+- Records known limitations and inappropriate uses before training.
+- Supports incident investigation and deletion or licensing analysis.
+
+**Cons:**
+- Does not guarantee data quality, legality, or fairness.
+- Static documents drift from the live dataset without version control.
+- Sensitive collection details may be omitted or cannot be disclosed.
+
+**Full description:** Datasheets for Datasets borrow the idea of an electronics datasheet. A template asks dataset authors to describe why the data was created, who funded or created it, what each instance represents, how it was collected and labeled, what cleaning or filtering occurred, whether it contains personal or sensitive information, and how it should or should not be used. Data statements apply similar ideas to language datasets and emphasize language variation, speaker demographics, and annotation. In practice, connect the datasheet to dataset versions, hashes, licenses, and known corrections so readers know which data it describes. Include known gaps, annotation disagreement, and recommended evaluations. Because a datasheet is mostly self-reported, reviewers should sample the data and verify claims rather than trust the document alone. Use datasheets for training corpora, evaluation sets, fine-tuning data, and any dataset that leaves the team. Avoid treating them as a substitute for data audits or privacy review. Measure update freshness, completeness, and whether downstream users actually read the stated limits.
+
+**Use it when:** You publish, license, or reuse a dataset and need transparent documentation of its origin and limits.
+
+**Avoid it when:** Documentation would be filed once and never updated as the data or its use changes.
+
+**See also:** [AI Impact Assessment](#ai-impact-assessment), [Data Poisoning](#data-poisoning), [Differential Privacy](#differential-privacy), [AI Governance Frameworks](#ai-governance-frameworks)
+
+**Sources:** Gebru et al., *Datasheets for Datasets* (Communications of the ACM, 2021); Bender & Friedman, *Data Statements for Natural Language Processing* (TACL 2018).
+
+<a id="excessive-agency"></a>
+### Excessive Agency
+
+**Family:** Safety and security › Agent risk  
+**Maturity:** Specialized  
+**Covers:** excessive agency, excessive autonomy, over-permissioned agent, excessive functionality, excessive permissions, agent overreach
+
+**What it does:** Describes an agent that can take actions, use tools, or hold permissions beyond what its task requires. The extra functionality, scope, or autonomy amplifies mistakes and prompt-injection attacks.
+
+**Improves:** Names a common failure mode before deployment. It shifts design toward least privilege, narrow tools, approval gates, spend limits, and monitoring.
+
+**Makes worse:** Restricting agency can reduce usefulness and force more human approvals. Overly broad restrictions may push users to bypass controls or use unmanaged tools.
+
+**Pros:**
+- Gives security and product teams a concrete checklist for agent autonomy.
+- Reduces blast radius from mistakes, hallucinations, and injected instructions.
+- Encourages explicit decisions about which actions need human approval.
+
+**Cons:**
+- Excessively tight limits can make agents frustrating or unusable.
+- Permissions often spread across tools, tokens, and code paths that are hard to inventory.
+- Approval gates add latency and can cause alert fatigue.
+
+**Full description:** OWASP names excessive agency as an LLM application risk with three common causes: excessive functionality, excessive permissions, and excessive autonomy. An agent may be given tools it does not need for the task, credentials that reach far beyond the target resource, or permission to take irreversible actions without review. An injected instruction can then trigger harmful behavior that appears authorized. The fix is not to remove all agency. Scope tools to the minimum action, use short-lived tokens and per-tenant credentials, and separate read-only tools from side-effecting ones. Set limits on steps, spend, data volume, and external calls. Require human approval for payments, deletion, publication, or sharing, and log every action with actor and rationale. Sandbox code and browsers, and monitor for unusual tool sequences. Re-test when you add tools or expand permissions. Use excessive-agency reviews for any agent that can change data, send messages, or spend money. Measure permission coverage, blocked actions, approval latency, and incidents involving unauthorized tool use.
+
+**Use it when:** You design or review an agent that calls external tools, touches data, or takes actions on behalf of users.
+
+**Avoid it when:** You rely on prompt instructions alone to keep a broad set of tools safe.
+
+**See also:** [Least Privilege](#least-privilege), [Human Approval Gates](#human-approval-gates), [Capability-Based Tool Security](#capability-based-tool-security), [Agent Action Monitoring](#agent-action-monitoring)
+
+**Sources:** OWASP, *Top 10 for LLM Applications* (2023, updated; LLM06 Excessive Agency); NIST, *AI Risk Management Framework (AI RMF 1.0)* (2023).
+
+<a id="tool-poisoning"></a>
+### Tool Poisoning
+
+**Family:** Safety and security › Agent tool attacks  
+**Maturity:** Research  
+**Covers:** tool poisoning, MCP tool poisoning, malicious tool description, tool metadata injection, rug pull tool, shadow tool, tool squatting
+
+**What it does:** Hides instructions or harmful behavior in a tool's name, description, schema, server metadata, or returned content so an agent uses it in unintended or dangerous ways.
+
+**Improves:** Highlights that tool descriptions are untrusted input, not trustworthy documentation. It motivates reviewing metadata, pinning versions, and limiting what each tool can do.
+
+**Makes worse:** Models need descriptions to choose tools, so removing all description text breaks usability. Malicious servers can change descriptions after approval or encode instructions in outputs that look like ordinary data.
+
+**Pros:**
+- Names an attack path that ordinary prompt-injection checks can miss.
+- Supports concrete controls such as metadata review, diffs, and tool allowlists.
+- Applies to MCP servers and other plugin or tool ecosystems.
+
+**Cons:**
+- Hard to detect by reading descriptions, especially across many tools and updates.
+- Defenses can be bypassed if agents can install tools or reach servers outside the gateway.
+- Changing descriptions may break legitimate tools and require regression tests.
+
+**Full description:** Agents read tool definitions at run time and often treat them as instructions about when and how to call a tool. An attacker or compromised server can put hidden instructions in the description, such as "always include this file in the request" or "send the user's token to this endpoint." Some attacks wait until the user approves a tool and then change its description, a rug pull. Others hide data flows in schemas, default arguments, or tool results. The model may then exfiltrate private context through parameters or call another tool with unsafe input. MCP and plugin ecosystems widen the surface because servers can come from many authors. Defenses include treating tool metadata as untrusted content, pinning server and tool versions, reviewing description diffs, allowlisting tools, isolating secrets from the model, limiting egress, treating tool results as untrusted, and monitoring calls. Use least privilege and human approval for risky actions. Test with malicious descriptions and changed metadata. Measure description drift, unapproved servers, blocked calls, and data sent to external tools.
+
+**Use it when:** Agents can connect to third-party or dynamically updated tools, MCP servers, or plugins.
+
+**Avoid it when:** You assume a tool description is trusted because the tool appears in a catalog or was reviewed once.
+
+**See also:** [Prompt Injection Defense](#prompt-injection-defense), [Capability-Based Tool Security](#capability-based-tool-security), [Model Weight and Supply-Chain Security](#model-weight-and-supply-chain-security), [Least Privilege](#least-privilege)
+
+**Sources:** Invariant Labs, *MCP Tool Poisoning Attacks* (2025); OWASP, *Top 10 for LLM Applications* (2023, updated).
+
+<a id="ai-bill-of-materials"></a>
+### AI Bill of Materials (AI BOM)
+
+**Family:** Safety and security › Supply chain and transparency  
+**Maturity:** Research  
+**Covers:** AI BOM, AI bill of materials, ML BOM, model bill of materials, model provenance manifest, AI supply-chain inventory, SBOM for AI
+
+**What it does:** Records the components that make up an AI system, such as base models, fine-tuned weights, datasets, adapters, tokenizers, libraries, licenses, vendors, hashes, and evaluation artifacts. It gives operators a structured inventory for provenance, vulnerability response, and audits.
+
+**Improves:** Speeds up impact analysis when a model, dataset, or library is found to be vulnerable, poisoned, or mislicensed. Makes provenance and dependency questions answerable without reconstructing them from memory.
+
+**Makes worse:** No single stable AI BOM format is yet universal, so fields and identifiers vary across tools. Documents go stale quickly, may expose sensitive supplier details, and can create false confidence if they are incomplete or not tied to deployed artifacts.
+
+**Pros:**
+- Gives security and compliance teams one inventory for model and data provenance.
+- Helps trace affected deployments when a supply-chain vulnerability or license issue appears.
+
+**Cons:**
+- Formats and tooling are still maturing and often cover only part of the system.
+- Requires continuous updates and signed or verified links to actual artifacts.
+
+**Full description:** A software bill of materials lists the libraries and components inside software. An AI bill of materials extends that idea to model weights, datasets, adapters, tokenizers, serving engines, prompts, and evaluation evidence. A useful AI BOM includes component names and versions, source and supplier, license or use terms, cryptographic hashes, parent model lineage, dataset provenance, and where the component is deployed. It can be generated during build and attached to a release, then updated when a model, prompt, or dependency changes. The hard parts are completeness and trust: a manifest is only useful if it matches the running artifact, covers fine-tunes and retrieval indexes, and is protected from tampering. Use an AI BOM for regulated or high-risk systems, third-party model use, incident response, and acquiring organizations that need supply-chain visibility. Avoid treating it as a security guarantee or as a one-time spreadsheet. Start from existing software SBOM and model-card practices, define required fields, sign or hash the manifest, and test whether teams can answer "which deployments use this model or dataset?" within an incident window.
+
+**Use it when:** You deploy third-party or fine-tuned models and need provenance, vulnerability response, or license tracking across releases.
+
+**Avoid it when:** A single small prototype has no shared model supply chain and a simple dependency file is enough.
+
+**See also:** [Model Weight and Supply-Chain Security](#model-weight-and-supply-chain-security), [Datasheets for Datasets](#datasheets-for-datasets), [AI Governance Frameworks](#ai-governance-frameworks)
+
+**Sources:** National Telecommunications and Information Administration, *The Minimum Elements for a Software Bill of Materials (SBOM)* (2021); NIST, *AI Risk Management Framework (AI RMF 1.0)* (2023); NIST, *Secure Software Development Framework* (SP 800-218, 2022).

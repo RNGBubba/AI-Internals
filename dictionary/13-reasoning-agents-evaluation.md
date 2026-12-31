@@ -1627,7 +1627,7 @@ Reasoning patterns shape how a model spends test-time computation. Agent compone
 
 **Family:** Documentation › Model reporting  
 **Maturity:** Established  
-**Covers:** Model Card, model card, model reporting documentation, model system card
+**Covers:** Model Card, model card, model reporting documentation
 
 **What it does:** Records a model's intended uses, training data summary, evaluation results, limitations, ethical considerations, and recommended mitigations in a standard document.
 
@@ -1683,4 +1683,128 @@ Reasoning patterns shape how a model spends test-time computation. Agent compone
 **See also:** [Model Card](#model-card); [Benchmark Suite](#benchmark-suite); [Validation Set](#validation-set)
 
 **Sources:** Gebru et al., *Datasheets for Datasets* (2021); W3C, *PROV-O: The PROV Ontology* (2013); standard dataset documentation practice.
+
+<a id="emergent-abilities"></a>
+### Emergent Abilities
+
+**Family:** Evaluation › Scaling and capability measurement  
+**Maturity:** Research  
+**Covers:** emergent abilities, emergence, capability emergence, sharp capability jumps, mirage debate, discontinuous metrics
+
+**What it does:** Describes capabilities that appear absent in smaller language models and then appear at a larger scale, often reported as a sudden jump on a benchmark. The claim depends heavily on how performance is measured.
+
+**Improves:** Focuses attention on scale-dependent behavior and on testing models across several sizes. It also motivates better evaluation design for capabilities that may be rare or fragile at small scale.
+
+**Makes worse:** A sharp jump can be created by a nonlinear or thresholded metric such as exact match. Smaller models may hold partial ability that better prompting, fine-tuning, or continuous metrics reveal, so emergence claims can overstate discontinuity.
+
+**Pros:**
+- Highlights capabilities that may need a minimum scale to be reliable.
+- Encourages evaluating multiple model sizes instead of one checkpoint.
+
+**Cons:**
+- The apparent jump may be an artifact of the chosen metric.
+- Results depend on prompts, few-shot examples, and tokenization choices.
+
+**Full description:** Early studies reported tasks where small models scored near chance and larger models scored well above it, often on few-shot benchmarks. A later critique showed that discontinuous metrics, such as exact match or a strict accuracy threshold, can turn a smooth improvement in correctness into an apparent sudden jump. Under continuous metrics such as token-level accuracy, the same models often improve gradually. Other work found that small models can perform better with changed prompts or fine-tuning. Treat an emergence claim as a hypothesis about a specific metric and setup. Report raw scores, confidence intervals, and continuous alternatives; test smaller models with stronger baselines; and check whether the capability is robust across paraphrases. Avoid promising that a capability will or will not appear at a target scale.
+
+**Use it when:** You are comparing checkpoints across model sizes and want to understand whether a capability changes gradually or sharply.
+
+**Avoid it when:** You need to claim a sharp capability threshold from a single discontinuous benchmark score.
+
+**See also:** [Benchmark Suite](#benchmark-suite), [Perplexity](#perplexity), [Selective Prediction and Abstention](#selective-prediction-and-abstention)
+
+**Sources:** Wei et al., *Emergent Abilities of Large Language Models* (2022); Schaeffer, Miranda & Koyejo, *Are Emergent Abilities of Large Language Models a Mirage?* (NeurIPS 2023).
+
+<a id="agent-trajectory-evaluation"></a>
+### Agent Trajectory Evaluation
+
+**Family:** Evaluation › Agent evaluation  
+**Maturity:** Specialized  
+**Covers:** agent trajectory evaluation, trajectory grading, agent evaluation, tool-use evaluation, process evaluation, outcome evaluation, task success rate, step-level evaluation
+
+**What it does:** Evaluates the full sequence of an agent's actions, tool calls, observations, and final state, not only its final text answer. It combines outcome checks with checks on how the agent got there.
+
+**Improves:** Catches unsafe, wasteful, or incorrect tool use that a fluent final answer can hide. It supports debugging, regression tests, and reward signals for agent training, and exposes step count, latency, and cost.
+
+**Makes worse:** Stochastic models and live environments make runs flaky, and repeated runs are expensive. Partial credit is hard to define, tool side effects complicate cleanup, and a judge model can be fooled by a polished trajectory.
+
+**Pros:**
+- Checks final state, tool calls, permissions, and efficiency together.
+- Makes failures reproducible by replaying recorded trajectories.
+
+**Cons:**
+- Needs sandboxed environments, mocks, and cleanup for repeatable runs.
+- Success can depend on environment state, judge prompts, and random seeds.
+
+**Full description:** A trajectory evaluation harness runs an agent on a task in a controlled environment, records every model call, tool call, observation, and state change, then verifies the result. Outcome checks test the final state against hidden assertions. Process checks inspect whether the agent used allowed tools, avoided forbidden actions, cited evidence, and stayed within step and budget limits. Metrics include task success, constraint violations, number of steps, latency, cost, and recovery from errors. Because one success can be luck, run each task several times and report reliability, not only the best run. Use deterministic mocks where possible, reset state between runs, and keep a held-out task set. Rubric-based judges can help with open-ended work, but calibrate them against human review. Do not treat a single final-answer score as proof that the agent is safe or reliable.
+
+**Use it when:** You deploy agents with tools, multi-step plans, or side effects and need regression tests and reliability data.
+
+**Avoid it when:** A single-turn task can be scored reliably from the final answer, or runs cannot be isolated and reset.
+
+**See also:** [Agent Planner](#agent-planner), [Tool Calling and Function Calling](#tool-calling-and-function-calling), [Benchmark Suite](#benchmark-suite)
+
+**Sources:** Liu et al., *AgentBench: Evaluating LLMs as Agents* (2023); Zhou et al., *WebArena: A Realistic Web Environment for Building Autonomous Agents* (2023); Yao et al., *τ-bench: A Benchmark for Tool-Agent-User Interaction in Real-World Domains* (2024).
+
+<a id="fairness-and-bias-evaluation"></a>
+### Fairness and Bias Evaluation
+
+**Family:** Evaluation › Fairness and bias  
+**Maturity:** Specialized  
+**Covers:** fairness evaluation, bias evaluation, group fairness, disaggregated evaluation, fairness metrics, bias audit, fairness audit, demographic parity, equalized odds, equal opportunity, subgroup performance, counterfactual fairness
+
+**What it does:** Measures how a model or AI system performs and distributes outcomes across groups, such as demographic, linguistic, or accessibility groups. It combines disaggregated metrics, fairness definitions, error analysis, and review of data and deployment context.
+
+**Improves:** Exposes performance gaps and harms that an overall average hides. It supports documentation, mitigation choices, release gates, and monitoring for groups that may be small or underrepresented.
+
+**Makes worse:** Fairness definitions can conflict, so a model may satisfy one metric while violating another. Sensitive attributes are often missing, inferred, or noisy, small subgroups produce wide uncertainty, and a single audit number can create false assurance.
+
+**Pros:**
+- Shows where aggregate metrics hide harm or poor reliability for specific groups.
+- Connects quantitative metrics with qualitative error analysis and deployment context.
+
+**Cons:**
+- Different fairness criteria trade off against each other and require explicit policy choices.
+- Audits are sensitive to missing group labels, small samples, and historical bias in the data.
+
+**Full description:** Fairness evaluation starts by defining which groups and outcomes matter and which harms the system could cause. Common group metrics include demographic parity (similar selection rates), equalized odds (similar true-positive and false-positive rates), equal opportunity (similar true-positive rates), and predictive parity or calibration by group. These definitions disagree in general, so teams must state the goal and the trade-off they accept. Report metrics with confidence intervals, subgroup sizes, and an intersectional view where sample size permits. Complement numbers with error analysis, disaggregated reviews, and participatory input from affected groups. Bias can enter through labels, sampling, features, proxies, deployment context, and feedback loops, not only model weights. Document known limitations and monitoring plans in model cards or system cards. Use fairness evaluation before release and during monitoring when data or use changes. Avoid claiming a system is unbiased because one metric looks equal; test the metrics that match the harm and keep human review for high-stakes decisions.
+
+**Use it when:** A system makes or informs decisions about people, serves diverse groups, or needs a documented bias audit.
+
+**Avoid it when:** You only need aggregate accuracy and the task has no group-dependent consequences, though hidden subgroup gaps are still worth checking.
+
+**See also:** [Model Card](#model-card), [Calibration and Expected Calibration Error](#calibration-and-expected-calibration-error), [Benchmark Suite](#benchmark-suite)
+
+**Sources:** Barocas, Hardt & Narayanan, *Fairness and Machine Learning* (2023); Mitchell et al., *Model Cards for Model Reporting* (2019); Gebru et al., *Datasheets for Datasets* (2021).
+
+<a id="evaluation-statistical-uncertainty"></a>
+### Evaluation Statistical Uncertainty
+
+**Family:** Evaluation › Measurement and statistics  
+**Maturity:** Established  
+**Covers:** statistical uncertainty, confidence intervals, error bars, standard error, bootstrap, significance testing, benchmark variance, multiple comparisons, paired tests, McNemar's test, resampling
+
+**What it does:** Estimates how much a benchmark score or model comparison could vary because of finite samples, random seeds, sampling temperature, and other noise. It reports error bars or confidence intervals and uses tests that account for paired or clustered data.
+
+**Improves:** Keeps teams from treating tiny score gaps as real capability differences. It supports better release decisions, sample-size planning, and honest reporting of uncertainty in evaluations.
+
+**Makes worse:** Intervals widen on small benchmarks or small subgroups, and naive tests assume independence that benchmark items and repeated runs often violate. Testing many models or metrics inflates false positives without correction.
+
+**Pros:**
+- Shows whether a reported improvement is larger than run-to-run and sampling noise.
+- Makes benchmark comparisons more honest and easier to reproduce.
+
+**Cons:**
+- Correct intervals and paired tests require care with clustered or paired benchmark items.
+- More runs, more labels, or held-out samples increase evaluation cost.
+
+**Full description:** A benchmark score is an estimate from a sample, not a fixed property. Uncertainty comes from which examples were included, random initialization, data order, sampling temperature, tool or environment randomness, and scoring by a judge. Report standard errors or bootstrap confidence intervals for the metric and for subgroup slices. When two models answer the same items, use paired analyses or resampling that respects item clusters; McNemar's test is common for paired binary outcomes. Correct for multiple comparisons when testing many models, prompts, or metrics. Run multiple seeds or temperature samples when decoding adds variance, and separate benchmark-item uncertainty from run-to-run variance. Report sample size, number of runs, interval method, and exact comparison; do not compare overlapping intervals as if non-overlap were the only test. Use uncertainty reporting for every leaderboard claim, capability evaluation, and regression gate. If an improvement is smaller than the noise, collect more data or mark it inconclusive. Better error bars do not fix a biased or contaminated benchmark.
+
+**Use it when:** You compare models, track benchmark changes, or publish evaluation claims that guide decisions.
+
+**Avoid it when:** You only report aggregate diagnostics for a single fixed dataset and make no comparison or capability claim.
+
+**See also:** [Benchmark Suite](#benchmark-suite), [Emergent Abilities](#emergent-abilities), [Calibration and Expected Calibration Error](#calibration-and-expected-calibration-error)
+
+**Sources:** Efron & Tibshirani, *An Introduction to the Bootstrap* (1993); Dror et al., *The Hitchhiker's Guide to Testing Statistical Significance in Natural Language Processing* (ACL 2018); Miller, *Adding Error Bars to Evals: A Statistical Approach to Language Model Evaluations* (2024).
 

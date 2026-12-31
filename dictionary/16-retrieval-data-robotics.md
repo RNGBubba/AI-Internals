@@ -724,7 +724,7 @@ The entries group close variants under one canonical name. Every close variant a
 
 **Family:** Data › Collection and landing  
 **Maturity:** Established  
-**Covers:** Data Ingestion, ingestion pipeline, data connectors, raw landing zone, source acquisition
+**Covers:** Data Ingestion, ingestion pipeline, raw landing zone, source acquisition
 
 **What it does:** Pulls raw records from sources such as databases, APIs, files, logs, sensors, and streams and lands them in a controlled storage layer. It records source identity, timestamps, schemas, and ingestion status so later stages can process the data reliably.
 
@@ -1995,5 +1995,160 @@ The entries group close variants under one canonical name. Every close variant a
 **See also:** [Chunking](#chunking), [Dense Retrieval](#dense-retrieval), [Contextual Retrieval](#contextual-retrieval)
 
 **Sources:** Günther et al., *Late Chunking: Contextual Chunk Embeddings Using Long-Context Embedding Models* (2024); Karpukhin et al., *Dense Passage Retrieval for Open-Domain Question Answering* (2020).
+
+<a id="active-learning"></a>
+### Active Learning
+
+**Family:** Data › Labeling strategy  
+**Maturity:** Established  
+**Covers:** active learning, pool-based active learning, uncertainty sampling, query by committee, BALD, expected model change, human-in-the-loop labeling
+
+**What it does:** Selects the unlabeled examples that are expected to help a model most, asks humans to label them, and retrains on the enlarged labeled set under a labeling budget.
+
+**Improves:** Improves label efficiency, reaching useful accuracy with fewer annotations. It focuses human effort on uncertain, diverse, or high-impact examples instead of random sampling.
+
+**Makes worse:** Creates sampling bias because the labeled set no longer matches the data distribution. Batch selection can pick near-duplicates, noisy outliers attract queries, and the retraining and annotation loop adds operational cost.
+
+**Pros:**
+- Reduces annotation cost for large unlabeled pools.
+- Targets examples where the model is uncertain or disagreement is high.
+
+**Cons:**
+- Selected data may distort evaluation and class balance.
+- Needs reliable uncertainty estimates and repeated labeling cycles.
+
+**Full description:** Active learning is a loop: train a model, score unlabeled candidates with an acquisition function, label a batch, and repeat. Uncertainty sampling picks low-confidence items; query-by-committee measures disagreement across models; BALD estimates information gain; expected model change favors examples that would alter parameters most. A random sample and a held-out test set are still needed to monitor bias and true performance. Use it when unlabeled data is abundant and labels are expensive. Avoid it when labels are cheap or the initial model is too weak to rank candidates. Measure label savings, test accuracy, diversity of queried batches, and drift between the queried set and production traffic.
+
+**Use it when:** Labels are costly and a stable pool of unlabeled examples is available.
+
+**Avoid it when:** You need an unbiased random sample for evaluation or labels are already easy to obtain.
+
+**See also:** [Weak Supervision](#weak-supervision), [Data Labeling and Annotation](#data-labeling-and-annotation), [Data Filtering](#data-filtering)
+
+**Sources:** Settles, *Active Learning Literature Survey* (2009); Ren et al., *A Survey of Deep Active Learning* (2021).
+
+<a id="weak-supervision"></a>
+### Weak Supervision
+
+**Family:** Data › Labeling strategy  
+**Maturity:** Specialized  
+**Covers:** weak supervision, labeling functions, data programming, label model, Snorkel, distant supervision, programmatic labeling
+
+**What it does:** Combines noisy labels from rules, dictionaries, existing knowledge bases, or other weak sources. A label model estimates source accuracy and correlation, then produces probabilistic training labels without hand-labeling every example.
+
+**Improves:** Speeds up dataset creation and covers domains where expert labels are scarce. It lets domain experts encode knowledge as rules and can be updated faster than manual annotation.
+
+**Makes worse:** Correlated labeling functions and violated model assumptions can produce confidently wrong labels. Coverage gaps, class imbalance, and spurious correlations harm the downstream model, and weak labels need validation against a gold set.
+
+**Pros:**
+- Turns cheap heuristics and existing data into training signal.
+- Makes labeling logic explicit and versionable.
+
+**Cons:**
+- Requires careful rule design and correlation analysis.
+- Can amplify systemic bias embedded in rules or distant sources.
+
+**Full description:** Weak supervision starts with labeling functions: small programs, regexes, keyword lists, or database lookups that each vote on a class or tag. A label model combines these votes, learns reliability parameters, and outputs probabilistic labels for unlabeled data. The model is then trained on those labels, often with a noise-aware loss. Distant supervision is a related method that matches knowledge-base facts to text. Use weak supervision when manual labeling is too slow and experts can write useful rules. Avoid it when rules would mostly encode spurious patterns or when legal decisions require audited labels. Validate with an independently labeled gold set, inspect rule correlations, and track performance by source and slice.
+
+**Use it when:** You can encode useful heuristics or have noisy external labels and need to scale training data.
+
+**Avoid it when:** A small gold-labeled dataset is feasible or label errors create unacceptable harm.
+
+**See also:** [Active Learning](#active-learning), [Data Labeling and Annotation](#data-labeling-and-annotation), [Data Cleaning](#data-cleaning)
+
+**Sources:** Ratner et al., *Data Programming: Creating Large Training Sets, Quickly* (NeurIPS 2016); Ratner et al., *Snorkel: Rapid Training Data Creation with Weak Supervision* (2017).
+
+<a id="data-labeling-and-annotation"></a>
+### Data Labeling and Annotation
+
+**Family:** Data › Human labeling  
+**Maturity:** Established  
+**Covers:** data labeling, data annotation, annotation guidelines, inter-annotator agreement, gold sets, adjudication, preference annotation, human feedback data, annotation QA
+
+**What it does:** Defines a labeling task, writes guidelines, trains or hires annotators, measures agreement, adjudicates conflicts, and produces labeled data for training or evaluation.
+
+**Improves:** Improves label quality and reproducibility through clear definitions, gold questions, overlap, and review. It creates the instruction and preference data used to tune and evaluate modern assistants.
+
+**Makes worse:** Costs time and money and limits throughput. Ambiguous categories, annotator bias, guideline drift, and weak agreement can produce inconsistent labels that models learn or evaluations misread.
+
+**Pros:**
+- Clear guidelines and adjudication reduce label ambiguity.
+- Agreement metrics expose tasks that are poorly defined before training.
+
+**Cons:**
+- High-quality human review is slow and expensive.
+- Annotators may reflect the biases or blind spots of the organization.
+
+**Full description:** A labeling program begins with a written codebook that defines each label, edge case, and example. A pilot round tests whether annotators agree; low agreement usually means the guideline or task must change. Production labeling uses gold questions, overlapping assignments, consistency checks, and expert adjudication. Measure inter-annotator agreement with a statistic such as Cohen's kappa or Krippendorff's alpha, chosen for the task. For language models, the same machinery produces instruction demonstrations and preference pairs for fine-tuning and evaluation. Use paid, trained annotators for high-impact labels and run regular calibration. Avoid treating a single annotator as truth. Track agreement, accuracy on gold items, throughput, cost, and drift over time, and keep annotator identities and personal data protected.
+
+**Use it when:** You need reliable supervised, instruction, preference, or evaluation data and the labels need human judgment.
+
+**Avoid it when:** Automatic labels are accurate enough, or the task can be evaluated without fixed labels.
+
+**See also:** [Weak Supervision](#weak-supervision), [Active Learning](#active-learning), [Data Validation](#data-validation)
+
+**Sources:** Krippendorff, *Content Analysis: An Introduction to Its Methodology* (4th ed., 2018); Ouyang et al., *Training Language Models to Follow Instructions with Human Feedback* (2022).
+
+<a id="parent-child-retrieval"></a>
+### Parent-Child Retrieval
+
+**Family:** Retrieval › Chunking and indexing  
+**Maturity:** Specialized  
+**Covers:** parent-child retrieval, small-to-big retrieval, parent document retriever, child chunk retrieval, window retrieval, hierarchical chunks, small chunk index
+
+**What it does:** Indexes small child chunks so search matches precise phrases, but returns each child's parent section, document, or nearby window to the language model for context.
+
+**Improves:** Improves retrieval precision without starving the model of surrounding context. It helps when a fact is split across a sentence, table, or short section and a tiny chunk is easier to match than a long one.
+
+**Makes worse:** Returning parents increases prompt tokens, duplicates content when several children hit the same parent, and adds a mapping that can go stale. Parent granularity and child overlap need tuning.
+
+**Pros:**
+- Separates the matching unit from the context unit.
+- Can improve answer support when child chunks are short and ambiguous.
+
+**Cons:**
+- Parent text can blow the context budget or repeat the same passage.
+- More complex indexing, storage, and re-indexing when documents change.
+
+**Full description:** Parent-child retrieval stores two levels of chunks. Child chunks are embedded and searched; parent chunks are kept by identifier and expanded at retrieval time. For example, a 100-token sentence is matched, then its 1,000-token section is sent to the model. Implementations range from fixed parent windows to hierarchical sections, and the child index must record document, version, and offset so stale parents are not returned. Use it when precise wording matters and broader context improves answers. Avoid it when documents are short enough to index whole, or when a reranker over larger chunks already works. Evaluate child recall, parent token cost, duplicate-parent rate, and answer quality, and cap how many tokens one retrieved item may add.
+
+**Use it when:** Small chunks match well but answers need more surrounding context, and you can manage parent identifiers.
+
+**Avoid it when:** Context budgets are tight, duplicates are hard to deduplicate, or simple chunking plus reranking already works.
+
+**See also:** [Chunking](#chunking), [Late Chunking](#late-chunking), [Reranker](#reranker)
+
+**Sources:** LlamaIndex, *Parent Document Retriever documentation*; LangChain, *Parent Document Retriever documentation*; Anthropic, *Contextual Retrieval* (2024).
+
+<a id="binary-quantization"></a>
+### Binary Quantization
+
+**Family:** Retrieval › Vector compression  
+**Maturity:** Specialized  
+**Covers:** binary quantization, 1-bit quantization, binary embeddings, Hamming distance search, bit vectors, binary hashing, rescoring
+
+**What it does:** Converts each embedding dimension into one bit, usually by thresholding or learning a sign, and searches the resulting bit vectors with Hamming distance or popcount operations.
+
+**Improves:** Cuts embedding memory and bandwidth sharply and speeds up candidate search, because bit operations are fast and fit well in CPU or GPU cache. It enables larger indexes on the same hardware.
+
+**Makes worse:** Recall falls because one bit per dimension discards magnitude and fine distinctions. Quality depends strongly on the embedding model and data, and most production systems need full-precision rescoring of top candidates.
+
+**Pros:**
+- Very small indexes and fast approximate matching.
+- Fits cache and allows more candidates or tenants on one machine.
+
+**Cons:**
+- Short or noisy embeddings lose too much information.
+- Requires calibration and a rescoring stage to recover quality.
+
+**Full description:** Binary quantization is an extreme form of vector compression, not a separate search algorithm. Each float value becomes zero or one around a threshold or learned code, so a 1,024-dimensional embedding occupies a fraction of its original memory. Search computes Hamming distance using XOR and population count, then takes the best candidates. Many systems keep the original vectors in cold storage and rescore the top list with float dot products. This differs from scalar quantization, which keeps several bits per dimension, and product quantization, which splits the vector into subspaces. Use binary quantization when index size or speed dominates and recall can be recovered by rescoring. Avoid it for low-dimensional or highly fine-grained embeddings. Benchmark recall after rescoring, choose thresholds per model, and test on real queries.
+
+**Use it when:** You need large, cache-friendly indexes and can rescore candidates with higher-precision vectors.
+
+**Avoid it when:** Embedding dimensionality is small or top-1 precision cannot tolerate binary approximation.
+
+**See also:** [Scalar Quantization (SQ)](#scalar-quantization), [Product Quantization (PQ)](#product-quantization), [HNSW](#hnsw)
+
+**Sources:** Charikar, *Similarity Estimation Techniques from Rounding Algorithms* (STOC 2002); Qdrant, *Binary Quantization documentation*; Weaviate, *Binary quantization documentation*.
 
 

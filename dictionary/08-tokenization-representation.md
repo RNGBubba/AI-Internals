@@ -1396,3 +1396,34 @@ This file covers how raw inputs become discrete units and learned vectors, and h
 **See also:** [Redundancy-Reduction SSL Methods](#redundancy-reduction-ssl-methods); [BYOL and SimSiam](#byol-and-simsiam); [Joint-Embedding Prediction Objective](#joint-embedding-prediction-objective); [Clustering Objective](#clustering-objective)
 
 **Sources:** Zbontar et al., *Barlow Twins: Self-Supervised Learning via Redundancy Reduction* (2021); Bardes, Ponce & LeCun, *VICReg* (2022); Barlow, *Possible Principles Underlying the Transformation of Sensory Messages* (1961).
+
+<a id="matryoshka-representation-learning"></a>
+### Matryoshka Representation Learning (MRL)
+
+**Family:** Representation › Embedding training  
+**Maturity:** Research  
+**Covers:** Matryoshka Representation Learning, MRL, nested embeddings, elastic embeddings, adaptive retrieval dimensions, embedding truncation
+
+**What it does:** Trains one embedding so that its leading dimensions remain useful on their own at several scales. The full vector works at maximum quality, and shorter prefixes can be used when storage or search cost matters.
+
+**Improves:** Gives one model a range of embedding sizes, so a system can trade quality for memory, bandwidth, and search speed at query time. It can reduce storage and support adaptive retrieval without training separate encoders.
+
+**Makes worse:** Truncation loses accuracy, and the loss differs by task and dimension. The multi-scale training objective adds complexity, and existing indexes must be evaluated at each chosen size.
+
+**Pros:**
+- One encoder serves multiple storage and latency budgets.
+- Supports coarse-to-fine retrieval by searching short vectors first and rescoring with longer ones.
+
+**Cons:**
+- Short prefixes may lose fine distinctions that a dedicated small model keeps.
+- Dimension choices need per-task evaluation and index retraining.
+
+**Full description:** Matryoshka Representation Learning trains an embedding model with losses at multiple prefix lengths. The first dimensions must be useful alone, while longer prefixes can add detail. At query time, an application can choose a prefix length that fits its memory or latency budget, or use a short vector for a first pass and a full vector for reranking. This differs from post-hoc principal component reduction, which may not preserve useful ordering at every size. Use MRL when one embedding model must serve several cost levels or when storage dominates retrieval cost. Avoid it when a single fixed dimension already fits and maximum quality is required. Benchmark recall at each dimension, compare with a dedicated model of that size, and check that the vector database supports truncated dimensions and rescoring.
+
+**Use it when:** You want flexible embedding sizes from one model and can validate quality at each truncation.
+
+**Avoid it when:** Your index already fits comfortably or every point of recall matters at one fixed size.
+
+**See also:** [Embedding Layer](#embedding-layer), [Contrastive Learning](#contrastive-learning), [Knowledge Distillation Objective](#knowledge-distillation-objective)
+
+**Sources:** Kusupati et al., *Matryoshka Representation Learning* (NeurIPS 2022).

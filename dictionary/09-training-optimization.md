@@ -1988,3 +1988,96 @@ A useful rule for reading this section: an optimizer does not decide what the mo
 
 **Sources:** Schulman, Wolski, Dhariwal, Radford & Klimov, *Proximal Policy Optimization Algorithms* (2017); Ouyang et al., *Training Language Models to Follow Instructions with Human Feedback* (2022).
 
+<a id="scaling-laws"></a>
+### Scaling Laws
+
+**Family:** Training › Scaling and compute allocation  
+**Maturity:** Established  
+**Covers:** scaling laws, neural scaling laws, Kaplan scaling laws, power-law scaling, compute-optimal scaling, loss scaling laws
+
+**What it does:** Describes empirical power-law patterns that predict how training loss falls as compute, model parameters, and training data grow. Teams fit these curves on smaller runs and use them to forecast larger runs and divide a compute budget.
+
+**Improves:** Gives a quantitative basis for planning training runs, comparing data and parameter allocation, and setting realistic loss targets before spending on a large job.
+
+**Makes worse:** A power law that fits one regime may miss a later phase change. Architecture, optimizer, data quality, and repetition change the exponents, and lower loss does not map directly to better downstream task performance.
+
+**Pros:**
+- Turns a few small experiments into a reusable forecast for larger runs.
+- Makes compute, data, and parameter trade-offs explicit instead of relying on intuition.
+
+**Cons:**
+- Extrapolation can fail when data repeats, quality varies, or the architecture changes.
+- Fitted loss curves do not measure reasoning, safety, or other task-level abilities.
+
+**Full description:** Scaling studies plot loss against compute, parameters, or tokens on log-log axes and fit power laws such as `L = a * N^(-alpha) + b` for parameters `N` or similar forms for data and compute. The fitted slope predicts how much loss should fall when a resource increases. Kaplan and colleagues found smooth scaling for language models; later work changed the recommended balance between parameters and tokens. Fit constants on several small scales, hold out a larger scale to test extrapolation, and record data mix, tokenizer, and optimizer settings. Watch for saturation when high-quality data runs out and for changes in the loss floor. Use scaling laws to plan budgets and ablations; do not use them as proof that a specific capability will appear.
+
+**Use it when:** You are planning a large training run and can afford small-scale experiments across at least two resource axes.
+
+**Avoid it when:** Your data, architecture, or objective differs sharply from the runs used to fit the curve, or you need task-level guarantees.
+
+**See also:** [Compute-Optimal Training (Chinchilla)](#compute-optimal-training-chinchilla), [Grokking](#grokking), [Curriculum Learning](#curriculum-learning)
+
+**Sources:** Kaplan et al., *Scaling Laws for Neural Language Models* (2020); Hoffmann et al., *Training Compute-Optimal Large Language Models* (2022); Muennighoff et al., *Scaling Data-Constrained Language Models* (2023).
+
+<a id="compute-optimal-training-chinchilla"></a>
+### Compute-Optimal Training (Chinchilla)
+
+**Family:** Training › Scaling and compute allocation  
+**Maturity:** Established  
+**Covers:** compute-optimal training, Chinchilla scaling, Chinchilla-optimal, parameter-token allocation, overtrained models, undertrained models, data-constrained scaling
+
+**What it does:** Chooses model size and training token count jointly to minimize training loss for a fixed compute budget, instead of fixing one axis and scaling the other. The Chinchilla result showed that many earlier large models had too many parameters for the number of tokens they saw.
+
+**Improves:** Finds a better loss for the same training compute by allocating more tokens to a smaller model; makes the parameter-versus-token trade-off explicit in training plans.
+
+**Makes worse:** Training cost is not the only cost. Serving a model for billions of requests favors smaller models trained beyond the training-optimal point, and high-quality tokens are finite, so repeated data gives diminishing returns.
+
+**Pros:**
+- Gives a principled starting point for model size and token budget.
+- Showed that token count deserves as much attention as parameter count.
+
+**Cons:**
+- The fitted ratio is not a universal rule across data and architectures.
+- Ignores inference cost, which can dominate total cost for deployed models.
+
+**Full description:** For a fixed training compute budget, Chinchilla-style analysis varies model parameters `N` and training tokens `D`, fits a loss surface, and selects the pair that minimizes loss. Hoffmann and colleagues found that models were generally undertrained and that parameters and tokens should grow in a more balanced way than earlier scaling work suggested. The practical lesson is to compare several `(N, D)` pairs at small scale rather than assume a fixed tokens-per-parameter ratio. Deployment changes the optimum: a model trained longer than the training-optimal point may be cheaper to serve, while a model trained shorter may suit low-volume use. Check data uniqueness, repeated-token decay, and evaluation loss at the target scale.
+
+**Use it when:** You are setting the size and token budget for a new pretraining run and can run small-scale allocation experiments.
+
+**Avoid it when:** High-quality data is the binding limit, inference cost dominates, or your architecture differs strongly from the fitted models.
+
+**See also:** [Scaling Laws](#scaling-laws), [Grokking](#grokking)
+
+**Sources:** Hoffmann et al., *Training Compute-Optimal Large Language Models* (2022); Sardana & Frankle, *Beyond Chinchilla-Optimal: Accounting for Inference in Language Model Scaling Laws* (2024).
+
+<a id="grokking"></a>
+### Grokking
+
+**Family:** Training › Learning dynamics  
+**Maturity:** Research  
+**Covers:** grokking, delayed generalization, post-overfitting generalization, grokking phenomenon, circuit formation
+
+**What it does:** Describes a training pattern where a model first memorizes a small training set, with low training loss and poor validation accuracy, then much later in training suddenly generalizes to held-out examples.
+
+**Improves:** Gives researchers a controlled setting to study how regularization, data size, and optimization time shape generalization. It also shows that early stopping on validation accuracy can miss a later generalizing solution.
+
+**Makes worse:** Grokking is mostly observed on small algorithmic tasks and can require long, carefully tuned runs. It is not a reliable behavior to expect on messy real-world data, and tuning a run to trigger it can waste compute.
+
+**Pros:**
+- Provides a clear test bed for linking training dynamics to internal circuits.
+- Demonstrates that training loss alone can hide delayed generalization.
+
+**Cons:**
+- Evidence is concentrated on synthetic tasks and small models.
+- Results are sensitive to weight decay, data fraction, and optimization settings.
+
+**Full description:** In grokking experiments, a network trained on a small fraction of an algorithmic task, such as modular arithmetic, reaches near-zero training loss quickly but validation accuracy stays low. After many more steps, validation accuracy rises sharply while training loss remains low. Studies link the transition to weight decay shrinking memorizing weights and to the gradual formation of structured circuits. The delay can depend strongly on the amount of training data, regularization strength, and learning rate. Use grokking experiments to study generalization mechanisms and the effect of regularization. Do not claim that a production model will grok, or keep an expensive run alive solely because validation accuracy might jump later. Track train and validation curves together and inspect internal mechanisms when possible.
+
+**Use it when:** You are studying generalization, regularization, or circuit formation on a small controlled task.
+
+**Avoid it when:** You are managing a production training run where clear validation progress and cost limits should decide when to stop.
+
+**See also:** [Scaling Laws](#scaling-laws), [Curriculum Learning](#curriculum-learning), [Meta-Learning](#meta-learning)
+
+**Sources:** Power et al., *Grokking: Generalization Beyond Overfitting on Small Algorithmic Datasets* (2022); Nanda et al., *Progress Measures for Grokking via Mechanistic Interpretability* (2023).
+

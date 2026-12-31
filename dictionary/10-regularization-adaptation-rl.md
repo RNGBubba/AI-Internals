@@ -2029,4 +2029,66 @@ A few seed terms belong to related files to avoid duplicate entries: **Early Sto
 
 **Sources:** Schulman, Moritz, Levine, Jordan & Abbeel, *High-Dimensional Continuous Control Using Generalized Advantage Estimation* (ICLR 2016); Schulman et al., *Proximal Policy Optimization Algorithms* (2017).
 
+<a id="model-editing"></a>
+### Model Editing
+
+**Family:** Training › Model editing and reuse  
+**Maturity:** Research  
+**Covers:** model editing, knowledge editing, locate-and-edit, ROME, MEMIT, rank-one model editing, factual editing, direct weight edits
+
+**What it does:** Changes a small set of model weights, or attaches a localized update, so the model gives a new answer for a specific fact or behavior without full fine-tuning. Locate-and-edit methods first identify weights linked to a subject-relation fact, then apply a targeted update.
+
+**Improves:** Makes narrow factual corrections cheap compared with retraining or full fine-tuning. It can update stale knowledge while leaving most parameters unchanged, and an edit record can support audit and rollback.
+
+**Makes worse:** Updates can ripple into related facts, conflict with later edits, or degrade unrelated abilities. It is hard to prove that an old fact is gone, so model editing is not reliable unlearning or privacy deletion.
+
+**Pros:**
+- Targeted updates cost far less than full fine-tuning or retraining from scratch.
+- Edit records can be versioned, inspected, and rolled back in a managed deployment.
+
+**Cons:**
+- Sequential edits can interfere, and effects on nearby facts are difficult to predict.
+- Benchmarks often cover narrow fact triples and may miss broad capability regressions.
+
+**Full description:** Model editing aims to change what a model knows at the parameter level. Early locate-and-edit work, such as ROME, finds the feed-forward weights that mediate a subject-relation association and applies a rank-one update. MEMIT extends the idea to many facts at once. Other methods add external memory or small adapters rather than editing the base weights. This is different from model merging and task arithmetic, which combine existing fine-tunes without targeting one fact. Evaluate edits on four axes: edit success on paraphrases, locality on unrelated facts, generation quality, and robustness after many sequential edits. Use model editing only for narrow corrections where you can test side effects and keep a fallback. Prefer fixing the source data or retraining when a fact is private, contested, or widely connected.
+
+**Use it when:** You need a narrow, testable factual correction and can audit side effects on nearby knowledge.
+
+**Avoid it when:** The goal is broad capability change, reliable privacy deletion, or high-stakes knowledge that needs strong guarantees.
+
+**See also:** [Model Merging](#model-merging), [Task Arithmetic](#task-arithmetic), [LoRA](#lora)
+
+**Sources:** Meng et al., *Locating and Editing Factual Associations in GPT* (ROME, 2022); Meng et al., *Mass-Editing Memory in a Transformer* (MEMIT, 2023); Yao et al., *Editing Large Language Models: Problems, Methods, and Opportunities* (2023).
+
+<a id="multi-task-learning"></a>
+### Multi-Task Learning
+
+**Family:** Training › Learning regimes  
+**Maturity:** Established  
+**Covers:** multi-task learning, MTL, joint training, shared trunk, task heads, auxiliary tasks, negative transfer, task interference
+
+**What it does:** Trains one shared network on several tasks at the same time, with shared parameters and task-specific heads or losses. Each task provides a learning signal that can shape the shared representation.
+
+**Improves:** Improves data efficiency and representation reuse when tasks are related. Auxiliary tasks can regularize the shared model, and one model can serve several outputs with lower serving cost than separate models.
+
+**Makes worse:** Tasks can interfere, causing negative transfer where adding a task hurts another. Conflicting gradients, imbalanced data, and poorly weighted losses can let one task dominate or stall training.
+
+**Pros:**
+- Shares computation and representation across related tasks.
+- Auxiliary tasks can improve a low-resource target task through shared structure.
+
+**Cons:**
+- Negative transfer and gradient conflict require tuning and monitoring.
+- Per-task metrics and loss weights become another source of operational complexity.
+
+**Full description:** Multi-task learning usually shares a trunk and splits into task-specific heads, though soft parameter sharing and cross-task attention are also used. A combined loss is a weighted sum of task losses, sometimes with task sampling weights or gradient-balancing methods. The main risk is that tasks pull the shared representation in different directions. A task with more data or a larger loss scale can dominate unless weights, sampling, or gradient projections correct it. Evaluate every task, the worst task, and slices within each task; a strong average can hide a regression in a small task. Use multi-task learning when tasks share structure, data, and deployment constraints, such as several extraction labels or multiple instruction skills. Avoid it when tasks conflict, need different input pipelines, or require independent release cycles. In large-model training, the same issues appear in multi-task instruction tuning and mixed-objective post-training.
+
+**Use it when:** Related tasks can share a model and you can measure per-task effects and tune task balance.
+
+**Avoid it when:** Tasks conflict strongly, need separate data pipelines, or must be updated and evaluated independently.
+
+**See also:** [Pretraining](#pretraining), [Adapter Layers](#adapter-layers), [Full Fine-Tuning](#full-fine-tuning), [Model Merging](#model-merging)
+
+**Sources:** Caruana, *Multitask Learning* (1997); Ruder, *An Overview of Multi-Task Learning in Deep Neural Networks* (2017).
+
 

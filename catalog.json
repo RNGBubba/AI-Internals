@@ -5,13 +5,13 @@
   "note": "Generated from the Markdown dictionary. Edit the dictionary files, not this JSON file.",
   "counts": {
     "files": 20,
-    "entries": 1130,
-    "words": 413082,
+    "entries": 1166,
+    "words": 426795,
     "maturity": {
-      "Established": 710,
+      "Established": 722,
       "Hardware-dependent": 13,
-      "Research": 185,
-      "Specialized": 222
+      "Research": 195,
+      "Specialized": 236
     }
   },
   "files": [
@@ -28,7 +28,7 @@
     {
       "file": "dictionary/03-transformers-ssm-moe.md",
       "title": "Transformers, State-Space Models, Linear Attention, and Mixture of Experts",
-      "entries": 60
+      "entries": 62
     },
     {
       "file": "dictionary/04-attention-memory.md",
@@ -43,7 +43,7 @@
     {
       "file": "dictionary/06-video-robotics-3d-domains.md",
       "title": "Video, Robotics, 3D, Scientific, and Bio-Inspired Internals",
-      "entries": 56
+      "entries": 60
     },
     {
       "file": "dictionary/07-generative-models.md",
@@ -53,17 +53,17 @@
     {
       "file": "dictionary/08-tokenization-representation.md",
       "title": "Tokenization, Embeddings, and Representation Learning",
-      "entries": 45
+      "entries": 46
     },
     {
       "file": "dictionary/09-training-optimization.md",
       "title": "Training: Learning Rules, Optimizers, Schedules, and Losses",
-      "entries": 64
+      "entries": 67
     },
     {
       "file": "dictionary/10-regularization-adaptation-rl.md",
       "title": "Regularization, Adaptation, and Reinforcement Learning",
-      "entries": 65
+      "entries": 67
     },
     {
       "file": "dictionary/11-decoding-quantization-compression.md",
@@ -73,17 +73,17 @@
     {
       "file": "dictionary/12-kernels-serving.md",
       "title": "GPU Kernels, Compilers, Serving, and Parallelism",
-      "entries": 62
+      "entries": 63
     },
     {
       "file": "dictionary/13-reasoning-agents-evaluation.md",
       "title": "Reasoning, Agents, Evaluation, and Interpretability",
-      "entries": 54
+      "entries": 58
     },
     {
       "file": "dictionary/14-classical-ml.md",
       "title": "Classical Machine Learning, Clustering, and Probabilistic Models",
-      "entries": 65
+      "entries": 66
     },
     {
       "file": "dictionary/15-symbolic-search.md",
@@ -93,12 +93,12 @@
     {
       "file": "dictionary/16-retrieval-data-robotics.md",
       "title": "Retrieval, Data Pipelines, and Robotics Control",
-      "entries": 64
+      "entries": 69
     },
     {
       "file": "dictionary/17-alignment-safety-security.md",
       "title": "Alignment, Safety, Security, and Privacy",
-      "entries": 56
+      "entries": 63
     },
     {
       "file": "dictionary/18-modern-extensions.md",
@@ -108,12 +108,12 @@
     {
       "file": "dictionary/19-ai-externals-knowledge-graphs.md",
       "title": "AI Externals: Knowledge, Graphs, and GraphRAG",
-      "entries": 48
+      "entries": 53
     },
     {
       "file": "dictionary/20-ai-externals-runtime-sidecars.md",
       "title": "AI Externals: Runtime, Memory, Sidecars, and the Surrounding Stack",
-      "entries": 41
+      "entries": 42
     }
   ],
   "entries": [
@@ -5359,6 +5359,71 @@
       "see_also": "Expert Choice Routing, Mixture of Experts, Conditional FFN",
       "sources": "Ong et al., RouteLLM: Learning to Route LLMs with Preference Data (2024); Chen et al., FrugalGPT: How to Use Large Language Models While Reducing Cost and Improving Performance (2023).",
       "word_count": 431
+    },
+    {
+      "slug": "mlp-mixer",
+      "name": "MLP-Mixer",
+      "file": "dictionary/03-transformers-ssm-moe.md",
+      "url": "dictionary/03-transformers-ssm-moe.md#mlp-mixer",
+      "family": "Architecture › Token-mixing architectures",
+      "maturity": "Research",
+      "covers": [
+        "MLP-Mixer",
+        "Mixer",
+        "token-mixing MLP",
+        "channel-mixing MLP",
+        "all-MLP architecture"
+      ],
+      "what_it_does": "Divides an image into patch tokens and alternates two multilayer perceptrons. One mixes information across tokens for each channel, and the other mixes channels within each token. It uses no attention and no convolution.",
+      "improves": "Gives vision models a simple block built from dense matrix multiplications. It is easy to implement, fits accelerator hardware well, and reaches strong image classification results when it is trained on large datasets.",
+      "makes_worse": "The token-mixing MLP scales quadratically with the number of tokens, so high-resolution inputs become expensive. It also lacks the content-dependent routing of attention and needs strong regularization and large training data to compete with convolutional or attention backbones.",
+      "pros": [
+        "Simple architecture with no attention kernels or convolution indexing logic.",
+        "Uses dense matrix operations that are straightforward to optimize on GPUs and TPUs."
+      ],
+      "cons": [
+        "Token-mixing cost grows quadratically as sequence length increases.",
+        "Less effective than attention when the task needs content-adaptive token interactions."
+      ],
+      "full_description": "An MLP-Mixer block splits an image into patches, projects them into token embeddings, and applies LayerNorm before the mixing steps. The token-mixing MLP transposes the token and channel axes and mixes across positions, so tokens exchange information for each channel. The channel-mixing MLP then acts on each token independently and mixes its features. Residual connections join both steps. The network ends with global average pooling and a linear classifier. The design trades the locality bias of a convolution and the adaptive routing of attention for a uniform, simple computation. It works best as a pretrained vision backbone or as a research baseline for comparing attention-free architectures. Measure image quality, pretraining cost, throughput at the target token count, and robustness under distribution shift.",
+      "use_it_when": "You want a simple attention-free vision baseline or a backbone with dense, regular operations.",
+      "avoid_it_when": "Inputs produce long token sequences, training data is limited, or the task needs content-dependent interactions.",
+      "see_also": "Transformer, FNet, Low-Rank Attention Approximations; Vision Transformer (file 05)",
+      "sources": "Tolstikhin et al., MLP-Mixer: An all-MLP Architecture for Vision (NeurIPS 2021); Touvron et al., ResMLP: Feedforward networks for image classification with data-efficient training (2021).",
+      "word_count": 366
+    },
+    {
+      "slug": "kolmogorov-arnold-network",
+      "name": "Kolmogorov–Arnold Network (KAN)",
+      "file": "dictionary/03-transformers-ssm-moe.md",
+      "url": "dictionary/03-transformers-ssm-moe.md#kolmogorov-arnold-network",
+      "family": "Architecture › Learnable activation networks",
+      "maturity": "Research",
+      "covers": [
+        "KAN",
+        "Kolmogorov–Arnold Network",
+        "Kolmogorov-Arnold Networks",
+        "learnable edge functions",
+        "B-spline activation",
+        "learnable activations on edges"
+      ],
+      "what_it_does": "Replaces fixed linear weights and fixed node activations with learnable univariate functions on the edges of the network, often parameterized as splines. Each edge transforms its input through a trainable curve, and nodes sum the incoming values.",
+      "improves": "Offers a smooth function approximator whose edges can be inspected as one-dimensional curves. In some small-scale studies, the authors report compact networks and interpretable fits on scientific and mathematical tasks.",
+      "makes_worse": "Evaluating and training spline functions adds compute and memory cost. Tooling and large-scale evidence are still limited, so parameter-efficiency and interpretability claims need independent tests against tuned baselines.",
+      "pros": [
+        "Learnable edge functions can be plotted and inspected for simple problems.",
+        "Can approximate smooth low-dimensional functions with compact networks in reported experiments."
+      ],
+      "cons": [
+        "Spline evaluation and optimization cost rise with grid size and batch size.",
+        "Few large-scale replications; it is not a drop-in upgrade for standard MLP or Transformer layers."
+      ],
+      "full_description": "A Kolmogorov–Arnold Network builds on the Kolmogorov–Arnold representation theorem, which states that a continuous multivariate function can be represented through sums and compositions of univariate functions. KAN layers place learnable univariate functions on edges instead of learning only scalar weights. The functions are commonly represented with B-splines plus a residual base activation, and the spline grid can be refined during training. This changes where capacity lives: the learned function shape becomes part of the model parameters. It is an active research idea and is not yet a mature replacement for standard layers. Test it on small scientific or symbolic-fitting problems with matched parameter and compute budgets. Measure accuracy, training time, inference cost, and whether edge plots remain meaningful as the network grows.",
+      "use_it_when": "You are researching compact function fitting or interpretable scientific models and can run careful matched-budget comparisons.",
+      "avoid_it_when": "You need a proven production layer, large-scale language-model performance, or predictable training cost.",
+      "see_also": "MLP-Mixer, Transformer; Multilayer Perceptron (file 01)",
+      "sources": "Liu et al., KAN: Kolmogorov–Arnold Networks (2024).",
+      "word_count": 357
     },
     {
       "slug": "scaled-dot-product-attention",
@@ -10774,6 +10839,141 @@
       "word_count": 445
     },
     {
+      "slug": "sim-to-real-transfer",
+      "name": "Sim-to-Real Transfer",
+      "file": "dictionary/06-video-robotics-3d-domains.md",
+      "url": "dictionary/06-video-robotics-3d-domains.md#sim-to-real-transfer",
+      "family": "Robotics › Simulation training",
+      "maturity": "Specialized",
+      "covers": [
+        "sim-to-real transfer",
+        "sim-to-real",
+        "simulation-to-reality transfer",
+        "reality gap",
+        "real-world fine-tuning"
+      ],
+      "what_it_does": "Trains a control policy or perception model in simulation and transfers it to a physical robot. It uses domain randomization, system identification, sensor modeling, and small amounts of real-world data to close the difference between simulated and real behavior.",
+      "improves": "Cuts the cost and risk of collecting robot data, because simulation can run in parallel and can include rare or dangerous events. It also supports rapid iteration before hardware is available.",
+      "makes_worse": "Contact, friction, latency, sensor noise, and lighting differ between simulation and reality. A policy can look strong in simulation and fail on the real robot, and closing the gap needs scarce hardware time.",
+      "pros": [
+        "Enables large-scale and parallel training without wearing out physical hardware.",
+        "Makes rare failures, varied scenes, and dangerous events safe to practice."
+      ],
+      "cons": [
+        "Simulation mismatch can make policies brittle in unfamiliar real conditions.",
+        "Transfer tuning needs real-robot time and careful test coverage."
+      ],
+      "full_description": "Sim-to-real transfer treats simulation as a training environment rather than a final model of the world. A simulator generates observations and actions, often with randomized textures, camera positions, lighting, masses, friction, and actuator delays. The policy learns to ignore details that do not matter and to handle variation. System identification measures real parameters and updates the simulator, while a small real-world dataset can fine-tune the final policy. The main risk is a hidden mismatch: the policy exploits a simulator artifact or fails at contact-rich tasks. Use sim-to-real when real data is expensive, slow, or unsafe to gather. Avoid it when the simulator is a poor match and real demonstrations are available. Evaluate on real hardware across conditions, not only in simulation, and report success rates by scene and failure type.",
+      "use_it_when": "Real robot data is costly or unsafe and the simulator captures the important dynamics well enough to train useful behavior.",
+      "avoid_it_when": "Contact, sensing, or actuation gaps are large and cannot be modeled, or real demonstrations already cover the task.",
+      "see_also": "Domain Randomization, Behavior Cloning, Differentiable Simulator",
+      "sources": "Tobin et al., Domain Randomization for Transferring Deep Neural Networks from Simulation to the Real World (IROS 2017); Zhao, Queralta & Westerlund, Sim-to-Real Transfer in Deep Reinforcement Learning for Robotics: a Survey (2020).",
+      "word_count": 386
+    },
+    {
+      "slug": "domain-randomization",
+      "name": "Domain Randomization",
+      "file": "dictionary/06-video-robotics-3d-domains.md",
+      "url": "dictionary/06-video-robotics-3d-domains.md#domain-randomization",
+      "family": "Robotics › Simulation training",
+      "maturity": "Specialized",
+      "covers": [
+        "domain randomization",
+        "visual domain randomization",
+        "dynamics randomization",
+        "simulator randomization",
+        "randomized simulation parameters"
+      ],
+      "what_it_does": "Randomizes textures, lighting, camera pose, object placement, dynamics, and physics parameters during simulation training so that a policy sees wide variation and is less likely to depend on narrow simulated conditions.",
+      "improves": "Reduces manual effort spent matching one exact simulated scene to reality. It can make perception and control policies more robust to visual and physical variation before they reach hardware.",
+      "makes_worse": "The randomization ranges are hard to choose. Too little variation leaves a reality gap; too much creates unrealistic samples and slow learning. It also gives no formal guarantee that a real-world condition is covered.",
+      "pros": [
+        "Turns simulator variation into a cheap source of robustness and data diversity.",
+        "Avoids the need to model every real-world detail by hand."
+      ],
+      "cons": [
+        "Over-randomization can produce unrealistic training data and unstable policies.",
+        "Sensitivity to the chosen ranges makes results hard to reproduce."
+      ],
+      "full_description": "Domain randomization changes parameters sampled by the simulator on every episode. Visual randomization varies textures, colors, lights, and camera pose. Dynamics randomization varies mass, friction, damping, motor strength, and latency. The aim is not to imitate one reality exactly, but to cover a distribution wide enough that the real robot falls inside it. That idea works best for perception and rough control, where many details are irrelevant to the task. It works less well for precise contact tasks that depend on exact physics. The main design work is choosing parameter ranges from real measurements, curriculum schedules, and validation on hardware. Use it with sim-to-real training when the simulator is adjustable and real data is limited. Evaluate policies across randomized conditions and on real robots, measuring both mean performance and tail failures rather than averages alone.",
+      "use_it_when": "Simulation training needs robustness to visual or physical variation and real-world data is limited.",
+      "avoid_it_when": "Precise contact dynamics dominate the task, or the randomization ranges cannot be grounded in real measurements.",
+      "see_also": "Sim-to-Real Transfer, Diffusion Policy, Differentiable Simulator",
+      "sources": "Tobin et al., Domain Randomization for Transferring Deep Neural Networks from Simulation to the Real World (IROS 2017); Peng, Andrychowicz, Zaremba & Abbeel, Sim-to-Real Transfer of Robotic Control with Dynamics Randomization (ICRA 2018).",
+      "word_count": 378
+    },
+    {
+      "slug": "protein-language-model",
+      "name": "Protein Language Model",
+      "file": "dictionary/06-video-robotics-3d-domains.md",
+      "url": "dictionary/06-video-robotics-3d-domains.md#protein-language-model",
+      "family": "Scientific ML › Molecular and protein models",
+      "maturity": "Research",
+      "covers": [
+        "protein language model",
+        "pLM",
+        "protein LM",
+        "protein embeddings",
+        "masked residue modeling",
+        "ESM",
+        "protein sequence model"
+      ],
+      "what_it_does": "Trains a Transformer on protein amino-acid sequences with a masked-residue or causal objective. The resulting representations capture patterns of structure, function, and evolutionary variation that can be used for prediction, search, or generation.",
+      "improves": "Learns useful protein representations from large sequence collections without labeled examples for every task. It supports variant-effect prediction, family classification, embedding-based search, and features for structure or binder models.",
+      "makes_worse": "Training is compute-heavy and the data reflect evolutionary and database bias. Long sequences strain context limits, and a strong sequence score does not prove biological function; experimental validation is still needed.",
+      "pros": [
+        "Provides transferable representations for many protein prediction tasks.",
+        "Can use unlabeled sequence data at a scale that labeled experiments cannot match."
+      ],
+      "cons": [
+        "Homology and database bias can inflate benchmark results or hide gaps.",
+        "Sequence models do not directly model physical motion or experimental conditions."
+      ],
+      "full_description": "A protein language model treats a protein sequence as text over an amino-acid alphabet. During pretraining, the model masks residues and predicts them from context, or predicts the next residue, often with evolutionary-scale corpora. The learned inner representations can be averaged, pooled, or passed to task heads for tasks such as variant-effect prediction, localization, or structure modeling. These models differ from structure predictors such as AlphaFold, although some combine sequence language-model training with structure modules. Use a protein language model when labeled data is scarce and you need general sequence features, or when the model is a component inside a larger biology pipeline. Avoid treating its output as experimental proof. Measure performance on held-out protein families, not random splits that leak near-duplicates, and validate high-impact predictions in the laboratory.",
+      "use_it_when": "You need transferable sequence features for protein property prediction or a component for a larger biological model.",
+      "avoid_it_when": "The task depends on precise physical conditions or wet-lab validation, or a homology split shows no reliable gain.",
+      "see_also": "Molecular Message-Passing Network, Surrogate Model, Equivariant Neural Network",
+      "sources": "Rives et al., Biological Structure and Function Emerge from Scaling Unsupervised Learning to 250 Million Protein Sequences (PNAS 2021); Lin et al., Evolutionary-scale Prediction of Atomic-level Protein Structure with a Language Model (Science 2023).",
+      "word_count": 389
+    },
+    {
+      "slug": "learning-to-rank",
+      "name": "Learning to Rank",
+      "file": "dictionary/06-video-robotics-3d-domains.md",
+      "url": "dictionary/06-video-robotics-3d-domains.md#learning-to-rank",
+      "family": "Recommenders and Search › Ranking objectives",
+      "maturity": "Established",
+      "covers": [
+        "learning to rank",
+        "LTR",
+        "pointwise ranking",
+        "pairwise ranking",
+        "listwise ranking",
+        "ranking loss",
+        "NDCG",
+        "MAP",
+        "MRR",
+        "LambdaMART"
+      ],
+      "what_it_does": "Trains a model to order items by relevance from labeled query-item lists. Pointwise methods score items independently, pairwise methods compare item pairs, and listwise methods optimize the quality of the whole ranked list.",
+      "improves": "Directly targets the ordering users see instead of treating every item as an independent classification. It supports search, recommendation, and reranking with metrics such as NDCG, MAP, and MRR.",
+      "makes_worse": "Relevance labels are expensive and can carry position or exposure bias. Training objectives do not always match the business metric, and feedback loops can reinforce items that were already ranked highly.",
+      "pros": [
+        "Optimizes the ranked list rather than only per-item accuracy.",
+        "Provides established loss families and metrics for search and recommendation teams."
+      ],
+      "cons": [
+        "Label quality and bias strongly shape what the model learns.",
+        "Cold-start items and shifting user intent are hard to rank well."
+      ],
+      "full_description": "Learning to rank builds a scoring function from examples of queries and item lists with relevance grades or preferences. A pointwise model turns ranking into regression or classification. A pairwise model learns that item A should rank above item B. A listwise model sees several candidates and optimizes a list-level objective. LambdaMART and related methods combine boosted trees with ranking gradients, while neural rankers often share a two-tower or cross-encoder backbone. The hard part is the label and feedback process: clicks reflect position, not only relevance, and a ranker trained on its own exposure can become narrow. Use learning to rank when you have reliable relevance judgments or carefully debiased interaction data and the product cares about list order. Avoid it when labels are absent or the top result alone carries all value. Measure NDCG, recall, diversity, and performance on new items alongside business outcomes.",
+      "use_it_when": "Search or recommendation quality depends on ordering a list and you can collect or debias relevance signals.",
+      "avoid_it_when": "The task needs only one exact answer, or feedback labels are too sparse or biased to train a ranker.",
+      "see_also": "Two-Tower Recommender, Sequential Recommender, DeepFM",
+      "sources": "Liu, Learning to Rank for Information Retrieval (2009); Burges, From RankNet to LambdaRank to LambdaMART: An Overview (2010).",
+      "word_count": 385
+    },
+    {
       "slug": "autoregressive-model",
       "name": "Autoregressive Model",
       "file": "dictionary/07-generative-models.md",
@@ -13852,6 +14052,39 @@
       "word_count": 324
     },
     {
+      "slug": "matryoshka-representation-learning",
+      "name": "Matryoshka Representation Learning (MRL)",
+      "file": "dictionary/08-tokenization-representation.md",
+      "url": "dictionary/08-tokenization-representation.md#matryoshka-representation-learning",
+      "family": "Representation › Embedding training",
+      "maturity": "Research",
+      "covers": [
+        "Matryoshka Representation Learning",
+        "MRL",
+        "nested embeddings",
+        "elastic embeddings",
+        "adaptive retrieval dimensions",
+        "embedding truncation"
+      ],
+      "what_it_does": "Trains one embedding so that its leading dimensions remain useful on their own at several scales. The full vector works at maximum quality, and shorter prefixes can be used when storage or search cost matters.",
+      "improves": "Gives one model a range of embedding sizes, so a system can trade quality for memory, bandwidth, and search speed at query time. It can reduce storage and support adaptive retrieval without training separate encoders.",
+      "makes_worse": "Truncation loses accuracy, and the loss differs by task and dimension. The multi-scale training objective adds complexity, and existing indexes must be evaluated at each chosen size.",
+      "pros": [
+        "One encoder serves multiple storage and latency budgets.",
+        "Supports coarse-to-fine retrieval by searching short vectors first and rescoring with longer ones."
+      ],
+      "cons": [
+        "Short prefixes may lose fine distinctions that a dedicated small model keeps.",
+        "Dimension choices need per-task evaluation and index retraining."
+      ],
+      "full_description": "Matryoshka Representation Learning trains an embedding model with losses at multiple prefix lengths. The first dimensions must be useful alone, while longer prefixes can add detail. At query time, an application can choose a prefix length that fits its memory or latency budget, or use a short vector for a first pass and a full vector for reranking. This differs from post-hoc principal component reduction, which may not preserve useful ordering at every size. Use MRL when one embedding model must serve several cost levels or when storage dominates retrieval cost. Avoid it when a single fixed dimension already fits and maximum quality is required. Benchmark recall at each dimension, compare with a dedicated model of that size, and check that the vector database supports truncated dimensions and rescoring.",
+      "use_it_when": "You want flexible embedding sizes from one model and can validate quality at each truncation.",
+      "avoid_it_when": "Your index already fits comfortably or every point of recall matters at one fixed size.",
+      "see_also": "Embedding Layer, Contrastive Learning, Knowledge Distillation Objective",
+      "sources": "Kusupati et al., Matryoshka Representation Learning (NeurIPS 2022).",
+      "word_count": 355
+    },
+    {
       "slug": "backpropagation",
       "name": "Backpropagation",
       "file": "dictionary/09-training-optimization.md",
@@ -15846,6 +16079,105 @@
       "see_also": "GRPO Objective, DPO Loss",
       "sources": "Schulman, Wolski, Dhariwal, Radford & Klimov, Proximal Policy Optimization Algorithms (2017); Ouyang et al., Training Language Models to Follow Instructions with Human Feedback (2022).",
       "word_count": 367
+    },
+    {
+      "slug": "scaling-laws",
+      "name": "Scaling Laws",
+      "file": "dictionary/09-training-optimization.md",
+      "url": "dictionary/09-training-optimization.md#scaling-laws",
+      "family": "Training › Scaling and compute allocation",
+      "maturity": "Established",
+      "covers": [
+        "scaling laws",
+        "neural scaling laws",
+        "Kaplan scaling laws",
+        "power-law scaling",
+        "compute-optimal scaling",
+        "loss scaling laws"
+      ],
+      "what_it_does": "Describes empirical power-law patterns that predict how training loss falls as compute, model parameters, and training data grow. Teams fit these curves on smaller runs and use them to forecast larger runs and divide a compute budget.",
+      "improves": "Gives a quantitative basis for planning training runs, comparing data and parameter allocation, and setting realistic loss targets before spending on a large job.",
+      "makes_worse": "A power law that fits one regime may miss a later phase change. Architecture, optimizer, data quality, and repetition change the exponents, and lower loss does not map directly to better downstream task performance.",
+      "pros": [
+        "Turns a few small experiments into a reusable forecast for larger runs.",
+        "Makes compute, data, and parameter trade-offs explicit instead of relying on intuition."
+      ],
+      "cons": [
+        "Extrapolation can fail when data repeats, quality varies, or the architecture changes.",
+        "Fitted loss curves do not measure reasoning, safety, or other task-level abilities."
+      ],
+      "full_description": "Scaling studies plot loss against compute, parameters, or tokens on log-log axes and fit power laws such as L = a N^(-alpha) + b for parameters N or similar forms for data and compute. The fitted slope predicts how much loss should fall when a resource increases. Kaplan and colleagues found smooth scaling for language models; later work changed the recommended balance between parameters and tokens. Fit constants on several small scales, hold out a larger scale to test extrapolation, and record data mix, tokenizer, and optimizer settings. Watch for saturation when high-quality data runs out and for changes in the loss floor. Use scaling laws to plan budgets and ablations; do not use them as proof that a specific capability will appear.",
+      "use_it_when": "You are planning a large training run and can afford small-scale experiments across at least two resource axes.",
+      "avoid_it_when": "Your data, architecture, or objective differs sharply from the runs used to fit the curve, or you need task-level guarantees.",
+      "see_also": "Compute-Optimal Training (Chinchilla), Grokking, Curriculum Learning",
+      "sources": "Kaplan et al., Scaling Laws for Neural Language Models (2020); Hoffmann et al., Training Compute-Optimal Large Language Models (2022); Muennighoff et al., Scaling Data-Constrained Language Models (2023).",
+      "word_count": 381
+    },
+    {
+      "slug": "compute-optimal-training-chinchilla",
+      "name": "Compute-Optimal Training (Chinchilla)",
+      "file": "dictionary/09-training-optimization.md",
+      "url": "dictionary/09-training-optimization.md#compute-optimal-training-chinchilla",
+      "family": "Training › Scaling and compute allocation",
+      "maturity": "Established",
+      "covers": [
+        "compute-optimal training",
+        "Chinchilla scaling",
+        "Chinchilla-optimal",
+        "parameter-token allocation",
+        "overtrained models",
+        "undertrained models",
+        "data-constrained scaling"
+      ],
+      "what_it_does": "Chooses model size and training token count jointly to minimize training loss for a fixed compute budget, instead of fixing one axis and scaling the other. The Chinchilla result showed that many earlier large models had too many parameters for the number of tokens they saw.",
+      "improves": "Finds a better loss for the same training compute by allocating more tokens to a smaller model; makes the parameter-versus-token trade-off explicit in training plans.",
+      "makes_worse": "Training cost is not the only cost. Serving a model for billions of requests favors smaller models trained beyond the training-optimal point, and high-quality tokens are finite, so repeated data gives diminishing returns.",
+      "pros": [
+        "Gives a principled starting point for model size and token budget.",
+        "Showed that token count deserves as much attention as parameter count."
+      ],
+      "cons": [
+        "The fitted ratio is not a universal rule across data and architectures.",
+        "Ignores inference cost, which can dominate total cost for deployed models."
+      ],
+      "full_description": "For a fixed training compute budget, Chinchilla-style analysis varies model parameters N and training tokens D, fits a loss surface, and selects the pair that minimizes loss. Hoffmann and colleagues found that models were generally undertrained and that parameters and tokens should grow in a more balanced way than earlier scaling work suggested. The practical lesson is to compare several (N, D) pairs at small scale rather than assume a fixed tokens-per-parameter ratio. Deployment changes the optimum: a model trained longer than the training-optimal point may be cheaper to serve, while a model trained shorter may suit low-volume use. Check data uniqueness, repeated-token decay, and evaluation loss at the target scale.",
+      "use_it_when": "You are setting the size and token budget for a new pretraining run and can run small-scale allocation experiments.",
+      "avoid_it_when": "High-quality data is the binding limit, inference cost dominates, or your architecture differs strongly from the fitted models.",
+      "see_also": "Scaling Laws, Grokking",
+      "sources": "Hoffmann et al., Training Compute-Optimal Large Language Models (2022); Sardana & Frankle, Beyond Chinchilla-Optimal: Accounting for Inference in Language Model Scaling Laws (2024).",
+      "word_count": 366
+    },
+    {
+      "slug": "grokking",
+      "name": "Grokking",
+      "file": "dictionary/09-training-optimization.md",
+      "url": "dictionary/09-training-optimization.md#grokking",
+      "family": "Training › Learning dynamics",
+      "maturity": "Research",
+      "covers": [
+        "grokking",
+        "delayed generalization",
+        "post-overfitting generalization",
+        "grokking phenomenon",
+        "circuit formation"
+      ],
+      "what_it_does": "Describes a training pattern where a model first memorizes a small training set, with low training loss and poor validation accuracy, then much later in training suddenly generalizes to held-out examples.",
+      "improves": "Gives researchers a controlled setting to study how regularization, data size, and optimization time shape generalization. It also shows that early stopping on validation accuracy can miss a later generalizing solution.",
+      "makes_worse": "Grokking is mostly observed on small algorithmic tasks and can require long, carefully tuned runs. It is not a reliable behavior to expect on messy real-world data, and tuning a run to trigger it can waste compute.",
+      "pros": [
+        "Provides a clear test bed for linking training dynamics to internal circuits.",
+        "Demonstrates that training loss alone can hide delayed generalization."
+      ],
+      "cons": [
+        "Evidence is concentrated on synthetic tasks and small models.",
+        "Results are sensitive to weight decay, data fraction, and optimization settings."
+      ],
+      "full_description": "In grokking experiments, a network trained on a small fraction of an algorithmic task, such as modular arithmetic, reaches near-zero training loss quickly but validation accuracy stays low. After many more steps, validation accuracy rises sharply while training loss remains low. Studies link the transition to weight decay shrinking memorizing weights and to the gradual formation of structured circuits. The delay can depend strongly on the amount of training data, regularization strength, and learning rate. Use grokking experiments to study generalization mechanisms and the effect of regularization. Do not claim that a production model will grok, or keep an expensive run alive solely because validation accuracy might jump later. Track train and validation curves together and inspect internal mechanisms when possible.",
+      "use_it_when": "You are studying generalization, regularization, or circuit formation on a small controlled task.",
+      "avoid_it_when": "You are managing a production training run where clear validation progress and cost limits should decide when to stop.",
+      "see_also": "Scaling Laws, Curriculum Learning, Meta-Learning",
+      "sources": "Power et al., Grokking: Generalization Beyond Overfitting on Small Algorithmic Datasets (2022); Nanda et al., Progress Measures for Grokking via Mechanistic Interpretability (2023).",
+      "word_count": 357
     },
     {
       "slug": "l1-regularization",
@@ -17909,6 +18241,76 @@
       "see_also": "PPO, Actor-Critic, Policy and Value Functions",
       "sources": "Schulman, Moritz, Levine, Jordan & Abbeel, High-Dimensional Continuous Control Using Generalized Advantage Estimation (ICLR 2016); Schulman et al., Proximal Policy Optimization Algorithms (2017).",
       "word_count": 437
+    },
+    {
+      "slug": "model-editing",
+      "name": "Model Editing",
+      "file": "dictionary/10-regularization-adaptation-rl.md",
+      "url": "dictionary/10-regularization-adaptation-rl.md#model-editing",
+      "family": "Training › Model editing and reuse",
+      "maturity": "Research",
+      "covers": [
+        "model editing",
+        "knowledge editing",
+        "locate-and-edit",
+        "ROME",
+        "MEMIT",
+        "rank-one model editing",
+        "factual editing",
+        "direct weight edits"
+      ],
+      "what_it_does": "Changes a small set of model weights, or attaches a localized update, so the model gives a new answer for a specific fact or behavior without full fine-tuning. Locate-and-edit methods first identify weights linked to a subject-relation fact, then apply a targeted update.",
+      "improves": "Makes narrow factual corrections cheap compared with retraining or full fine-tuning. It can update stale knowledge while leaving most parameters unchanged, and an edit record can support audit and rollback.",
+      "makes_worse": "Updates can ripple into related facts, conflict with later edits, or degrade unrelated abilities. It is hard to prove that an old fact is gone, so model editing is not reliable unlearning or privacy deletion.",
+      "pros": [
+        "Targeted updates cost far less than full fine-tuning or retraining from scratch.",
+        "Edit records can be versioned, inspected, and rolled back in a managed deployment."
+      ],
+      "cons": [
+        "Sequential edits can interfere, and effects on nearby facts are difficult to predict.",
+        "Benchmarks often cover narrow fact triples and may miss broad capability regressions."
+      ],
+      "full_description": "Model editing aims to change what a model knows at the parameter level. Early locate-and-edit work, such as ROME, finds the feed-forward weights that mediate a subject-relation association and applies a rank-one update. MEMIT extends the idea to many facts at once. Other methods add external memory or small adapters rather than editing the base weights. This is different from model merging and task arithmetic, which combine existing fine-tunes without targeting one fact. Evaluate edits on four axes: edit success on paraphrases, locality on unrelated facts, generation quality, and robustness after many sequential edits. Use model editing only for narrow corrections where you can test side effects and keep a fallback. Prefer fixing the source data or retraining when a fact is private, contested, or widely connected.",
+      "use_it_when": "You need a narrow, testable factual correction and can audit side effects on nearby knowledge.",
+      "avoid_it_when": "The goal is broad capability change, reliable privacy deletion, or high-stakes knowledge that needs strong guarantees.",
+      "see_also": "Model Merging, Task Arithmetic, LoRA",
+      "sources": "Meng et al., Locating and Editing Factual Associations in GPT (ROME, 2022); Meng et al., Mass-Editing Memory in a Transformer (MEMIT, 2023); Yao et al., Editing Large Language Models: Problems, Methods, and Opportunities (2023).",
+      "word_count": 400
+    },
+    {
+      "slug": "multi-task-learning",
+      "name": "Multi-Task Learning",
+      "file": "dictionary/10-regularization-adaptation-rl.md",
+      "url": "dictionary/10-regularization-adaptation-rl.md#multi-task-learning",
+      "family": "Training › Learning regimes",
+      "maturity": "Established",
+      "covers": [
+        "multi-task learning",
+        "MTL",
+        "joint training",
+        "shared trunk",
+        "task heads",
+        "auxiliary tasks",
+        "negative transfer",
+        "task interference"
+      ],
+      "what_it_does": "Trains one shared network on several tasks at the same time, with shared parameters and task-specific heads or losses. Each task provides a learning signal that can shape the shared representation.",
+      "improves": "Improves data efficiency and representation reuse when tasks are related. Auxiliary tasks can regularize the shared model, and one model can serve several outputs with lower serving cost than separate models.",
+      "makes_worse": "Tasks can interfere, causing negative transfer where adding a task hurts another. Conflicting gradients, imbalanced data, and poorly weighted losses can let one task dominate or stall training.",
+      "pros": [
+        "Shares computation and representation across related tasks.",
+        "Auxiliary tasks can improve a low-resource target task through shared structure."
+      ],
+      "cons": [
+        "Negative transfer and gradient conflict require tuning and monitoring.",
+        "Per-task metrics and loss weights become another source of operational complexity."
+      ],
+      "full_description": "Multi-task learning usually shares a trunk and splits into task-specific heads, though soft parameter sharing and cross-task attention are also used. A combined loss is a weighted sum of task losses, sometimes with task sampling weights or gradient-balancing methods. The main risk is that tasks pull the shared representation in different directions. A task with more data or a larger loss scale can dominate unless weights, sampling, or gradient projections correct it. Evaluate every task, the worst task, and slices within each task; a strong average can hide a regression in a small task. Use multi-task learning when tasks share structure, data, and deployment constraints, such as several extraction labels or multiple instruction skills. Avoid it when tasks conflict, need different input pipelines, or require independent release cycles. In large-model training, the same issues appear in multi-task instruction tuning and mixed-objective post-training.",
+      "use_it_when": "Related tasks can share a model and you can measure per-task effects and tune task balance.",
+      "avoid_it_when": "Tasks conflict strongly, need separate data pipelines, or must be updated and evaluated independently.",
+      "see_also": "Pretraining, Adapter Layers, Full Fine-Tuning, Model Merging",
+      "sources": "Caruana, Multitask Learning (1997); Ruder, An Overview of Multi-Task Learning in Deep Neural Networks (2017).",
+      "word_count": 365
     },
     {
       "slug": "greedy-decoding",
@@ -21929,6 +22331,40 @@
       "word_count": 469
     },
     {
+      "slug": "batch-inference",
+      "name": "Batch Inference",
+      "file": "dictionary/12-kernels-serving.md",
+      "url": "dictionary/12-kernels-serving.md#batch-inference",
+      "family": "Serving › Inference workloads",
+      "maturity": "Established",
+      "covers": [
+        "batch inference",
+        "offline inference",
+        "batch scoring",
+        "batch prediction",
+        "bulk inference",
+        "asynchronous inference jobs",
+        "throughput-oriented serving"
+      ],
+      "what_it_does": "Collects many requests into a job, runs them against a model on shared workers without requiring an immediate reply, and writes the outputs to storage for later use.",
+      "improves": "Accelerator utilization and cost per item improve through large batches, flexible scheduling, and retries. It also separates heavy workloads from interactive traffic and allows long jobs to use cheaper capacity.",
+      "makes_worse": "Adds queue delay and stale predictions. Partial failures, retries, ordering, data retention, and very large inputs complicate job management, and the model may change between submission and completion unless versions are pinned.",
+      "pros": [
+        "Uses compute more efficiently than serving each request interactively.",
+        "Lets failures retry without blocking users and scales to large datasets."
+      ],
+      "cons": [
+        "Results arrive late, so it is unsuitable for chat or live decisions.",
+        "Inputs and outputs need storage, access control, and retention rules."
+      ],
+      "full_description": "Batch inference is the offline mode of model serving. A producer submits a file or request list; a scheduler groups items into batches, runs prefill and decode on model workers, and writes predictions with identifiers. The objective is throughput and cost per item, not latency. Jobs often support checkpointing, retries, priority, and partial progress. Use it for evaluation, enrichment, document processing, backfills, and periodic reports. Avoid it for interactive agents or decisions that need fresh data. Pin model, prompt, tokenizer, and tool versions with the job so results are reproducible. Validate output counts and error records, and delete sensitive data on a defined schedule.",
+      "use_it_when": "You need many predictions and can wait for results, or want to use spare capacity for large jobs.",
+      "avoid_it_when": "A user is waiting for the answer or the decision depends on data that changes within seconds.",
+      "see_also": "Continuous Batching, Serving Load Balancing, Latency Metrics: TTFT and TPOT",
+      "sources": "Amazon Web Services, Amazon Bedrock batch inference documentation ; Google Cloud, Batch prediction documentation .",
+      "word_count": 337
+    },
+    {
       "slug": "chain-of-thought-prompting",
       "name": "Chain-of-Thought Prompting",
       "file": "dictionary/13-reasoning-agents-evaluation.md",
@@ -23577,8 +24013,7 @@
       "covers": [
         "Model Card",
         "model card",
-        "model reporting documentation",
-        "model system card"
+        "model reporting documentation"
       ],
       "what_it_does": "Records a model's intended uses, training data summary, evaluation results, limitations, ethical considerations, and recommended mitigations in a standard document.",
       "improves": "Helps users decide whether a model fits their context and gives auditors a compact record of claims and known risks. It also forces teams to state assumptions before deployment.",
@@ -23596,7 +24031,7 @@
       "avoid_it_when": "It would be written once and never updated, or it is used to replace actual safety and quality testing.",
       "see_also": "Data Provenance; Benchmark Suite; Validation Set",
       "sources": "Mitchell et al., Model Cards for Model Reporting (2019); Gebru et al., Datasheets for Datasets (2021).",
-      "word_count": 306
+      "word_count": 303
     },
     {
       "slug": "data-provenance",
@@ -23629,6 +24064,151 @@
       "see_also": "Model Card; Benchmark Suite; Validation Set",
       "sources": "Gebru et al., Datasheets for Datasets (2021); W3C, PROV-O: The PROV Ontology (2013); standard dataset documentation practice.",
       "word_count": 308
+    },
+    {
+      "slug": "emergent-abilities",
+      "name": "Emergent Abilities",
+      "file": "dictionary/13-reasoning-agents-evaluation.md",
+      "url": "dictionary/13-reasoning-agents-evaluation.md#emergent-abilities",
+      "family": "Evaluation › Scaling and capability measurement",
+      "maturity": "Research",
+      "covers": [
+        "emergent abilities",
+        "emergence",
+        "capability emergence",
+        "sharp capability jumps",
+        "mirage debate",
+        "discontinuous metrics"
+      ],
+      "what_it_does": "Describes capabilities that appear absent in smaller language models and then appear at a larger scale, often reported as a sudden jump on a benchmark. The claim depends heavily on how performance is measured.",
+      "improves": "Focuses attention on scale-dependent behavior and on testing models across several sizes. It also motivates better evaluation design for capabilities that may be rare or fragile at small scale.",
+      "makes_worse": "A sharp jump can be created by a nonlinear or thresholded metric such as exact match. Smaller models may hold partial ability that better prompting, fine-tuning, or continuous metrics reveal, so emergence claims can overstate discontinuity.",
+      "pros": [
+        "Highlights capabilities that may need a minimum scale to be reliable.",
+        "Encourages evaluating multiple model sizes instead of one checkpoint."
+      ],
+      "cons": [
+        "The apparent jump may be an artifact of the chosen metric.",
+        "Results depend on prompts, few-shot examples, and tokenization choices."
+      ],
+      "full_description": "Early studies reported tasks where small models scored near chance and larger models scored well above it, often on few-shot benchmarks. A later critique showed that discontinuous metrics, such as exact match or a strict accuracy threshold, can turn a smooth improvement in correctness into an apparent sudden jump. Under continuous metrics such as token-level accuracy, the same models often improve gradually. Other work found that small models can perform better with changed prompts or fine-tuning. Treat an emergence claim as a hypothesis about a specific metric and setup. Report raw scores, confidence intervals, and continuous alternatives; test smaller models with stronger baselines; and check whether the capability is robust across paraphrases. Avoid promising that a capability will or will not appear at a target scale.",
+      "use_it_when": "You are comparing checkpoints across model sizes and want to understand whether a capability changes gradually or sharply.",
+      "avoid_it_when": "You need to claim a sharp capability threshold from a single discontinuous benchmark score.",
+      "see_also": "Benchmark Suite, Perplexity, Selective Prediction and Abstention",
+      "sources": "Wei et al., Emergent Abilities of Large Language Models (2022); Schaeffer, Miranda & Koyejo, Are Emergent Abilities of Large Language Models a Mirage? (NeurIPS 2023).",
+      "word_count": 370
+    },
+    {
+      "slug": "agent-trajectory-evaluation",
+      "name": "Agent Trajectory Evaluation",
+      "file": "dictionary/13-reasoning-agents-evaluation.md",
+      "url": "dictionary/13-reasoning-agents-evaluation.md#agent-trajectory-evaluation",
+      "family": "Evaluation › Agent evaluation",
+      "maturity": "Specialized",
+      "covers": [
+        "agent trajectory evaluation",
+        "trajectory grading",
+        "agent evaluation",
+        "tool-use evaluation",
+        "process evaluation",
+        "outcome evaluation",
+        "task success rate",
+        "step-level evaluation"
+      ],
+      "what_it_does": "Evaluates the full sequence of an agent's actions, tool calls, observations, and final state, not only its final text answer. It combines outcome checks with checks on how the agent got there.",
+      "improves": "Catches unsafe, wasteful, or incorrect tool use that a fluent final answer can hide. It supports debugging, regression tests, and reward signals for agent training, and exposes step count, latency, and cost.",
+      "makes_worse": "Stochastic models and live environments make runs flaky, and repeated runs are expensive. Partial credit is hard to define, tool side effects complicate cleanup, and a judge model can be fooled by a polished trajectory.",
+      "pros": [
+        "Checks final state, tool calls, permissions, and efficiency together.",
+        "Makes failures reproducible by replaying recorded trajectories."
+      ],
+      "cons": [
+        "Needs sandboxed environments, mocks, and cleanup for repeatable runs.",
+        "Success can depend on environment state, judge prompts, and random seeds."
+      ],
+      "full_description": "A trajectory evaluation harness runs an agent on a task in a controlled environment, records every model call, tool call, observation, and state change, then verifies the result. Outcome checks test the final state against hidden assertions. Process checks inspect whether the agent used allowed tools, avoided forbidden actions, cited evidence, and stayed within step and budget limits. Metrics include task success, constraint violations, number of steps, latency, cost, and recovery from errors. Because one success can be luck, run each task several times and report reliability, not only the best run. Use deterministic mocks where possible, reset state between runs, and keep a held-out task set. Rubric-based judges can help with open-ended work, but calibrate them against human review. Do not treat a single final-answer score as proof that the agent is safe or reliable.",
+      "use_it_when": "You deploy agents with tools, multi-step plans, or side effects and need regression tests and reliability data.",
+      "avoid_it_when": "A single-turn task can be scored reliably from the final answer, or runs cannot be isolated and reset.",
+      "see_also": "Agent Planner, Tool Calling and Function Calling, Benchmark Suite",
+      "sources": "Liu et al., AgentBench: Evaluating LLMs as Agents (2023); Zhou et al., WebArena: A Realistic Web Environment for Building Autonomous Agents (2023); Yao et al., τ-bench: A Benchmark for Tool-Agent-User Interaction in Real-World Domains (2024).",
+      "word_count": 397
+    },
+    {
+      "slug": "fairness-and-bias-evaluation",
+      "name": "Fairness and Bias Evaluation",
+      "file": "dictionary/13-reasoning-agents-evaluation.md",
+      "url": "dictionary/13-reasoning-agents-evaluation.md#fairness-and-bias-evaluation",
+      "family": "Evaluation › Fairness and bias",
+      "maturity": "Specialized",
+      "covers": [
+        "fairness evaluation",
+        "bias evaluation",
+        "group fairness",
+        "disaggregated evaluation",
+        "fairness metrics",
+        "bias audit",
+        "fairness audit",
+        "demographic parity",
+        "equalized odds",
+        "equal opportunity",
+        "subgroup performance",
+        "counterfactual fairness"
+      ],
+      "what_it_does": "Measures how a model or AI system performs and distributes outcomes across groups, such as demographic, linguistic, or accessibility groups. It combines disaggregated metrics, fairness definitions, error analysis, and review of data and deployment context.",
+      "improves": "Exposes performance gaps and harms that an overall average hides. It supports documentation, mitigation choices, release gates, and monitoring for groups that may be small or underrepresented.",
+      "makes_worse": "Fairness definitions can conflict, so a model may satisfy one metric while violating another. Sensitive attributes are often missing, inferred, or noisy, small subgroups produce wide uncertainty, and a single audit number can create false assurance.",
+      "pros": [
+        "Shows where aggregate metrics hide harm or poor reliability for specific groups.",
+        "Connects quantitative metrics with qualitative error analysis and deployment context."
+      ],
+      "cons": [
+        "Different fairness criteria trade off against each other and require explicit policy choices.",
+        "Audits are sensitive to missing group labels, small samples, and historical bias in the data."
+      ],
+      "full_description": "Fairness evaluation starts by defining which groups and outcomes matter and which harms the system could cause. Common group metrics include demographic parity (similar selection rates), equalized odds (similar true-positive and false-positive rates), equal opportunity (similar true-positive rates), and predictive parity or calibration by group. These definitions disagree in general, so teams must state the goal and the trade-off they accept. Report metrics with confidence intervals, subgroup sizes, and an intersectional view where sample size permits. Complement numbers with error analysis, disaggregated reviews, and participatory input from affected groups. Bias can enter through labels, sampling, features, proxies, deployment context, and feedback loops, not only model weights. Document known limitations and monitoring plans in model cards or system cards. Use fairness evaluation before release and during monitoring when data or use changes. Avoid claiming a system is unbiased because one metric looks equal; test the metrics that match the harm and keep human review for high-stakes decisions.",
+      "use_it_when": "A system makes or informs decisions about people, serves diverse groups, or needs a documented bias audit.",
+      "avoid_it_when": "You only need aggregate accuracy and the task has no group-dependent consequences, though hidden subgroup gaps are still worth checking.",
+      "see_also": "Model Card, Calibration and Expected Calibration Error, Benchmark Suite",
+      "sources": "Barocas, Hardt & Narayanan, Fairness and Machine Learning (2023); Mitchell et al., Model Cards for Model Reporting (2019); Gebru et al., Datasheets for Datasets (2021).",
+      "word_count": 429
+    },
+    {
+      "slug": "evaluation-statistical-uncertainty",
+      "name": "Evaluation Statistical Uncertainty",
+      "file": "dictionary/13-reasoning-agents-evaluation.md",
+      "url": "dictionary/13-reasoning-agents-evaluation.md#evaluation-statistical-uncertainty",
+      "family": "Evaluation › Measurement and statistics",
+      "maturity": "Established",
+      "covers": [
+        "statistical uncertainty",
+        "confidence intervals",
+        "error bars",
+        "standard error",
+        "bootstrap",
+        "significance testing",
+        "benchmark variance",
+        "multiple comparisons",
+        "paired tests",
+        "McNemar's test",
+        "resampling"
+      ],
+      "what_it_does": "Estimates how much a benchmark score or model comparison could vary because of finite samples, random seeds, sampling temperature, and other noise. It reports error bars or confidence intervals and uses tests that account for paired or clustered data.",
+      "improves": "Keeps teams from treating tiny score gaps as real capability differences. It supports better release decisions, sample-size planning, and honest reporting of uncertainty in evaluations.",
+      "makes_worse": "Intervals widen on small benchmarks or small subgroups, and naive tests assume independence that benchmark items and repeated runs often violate. Testing many models or metrics inflates false positives without correction.",
+      "pros": [
+        "Shows whether a reported improvement is larger than run-to-run and sampling noise.",
+        "Makes benchmark comparisons more honest and easier to reproduce."
+      ],
+      "cons": [
+        "Correct intervals and paired tests require care with clustered or paired benchmark items.",
+        "More runs, more labels, or held-out samples increase evaluation cost."
+      ],
+      "full_description": "A benchmark score is an estimate from a sample, not a fixed property. Uncertainty comes from which examples were included, random initialization, data order, sampling temperature, tool or environment randomness, and scoring by a judge. Report standard errors or bootstrap confidence intervals for the metric and for subgroup slices. When two models answer the same items, use paired analyses or resampling that respects item clusters; McNemar's test is common for paired binary outcomes. Correct for multiple comparisons when testing many models, prompts, or metrics. Run multiple seeds or temperature samples when decoding adds variance, and separate benchmark-item uncertainty from run-to-run variance. Report sample size, number of runs, interval method, and exact comparison; do not compare overlapping intervals as if non-overlap were the only test. Use uncertainty reporting for every leaderboard claim, capability evaluation, and regression gate. If an improvement is smaller than the noise, collect more data or mark it inconclusive. Better error bars do not fix a biased or contaminated benchmark.",
+      "use_it_when": "You compare models, track benchmark changes, or publish evaluation claims that guide decisions.",
+      "avoid_it_when": "You only report aggregate diagnostics for a single fixed dataset and make no comparison or capability claim.",
+      "see_also": "Benchmark Suite, Emergent Abilities, Calibration and Expected Calibration Error",
+      "sources": "Efron & Tibshirani, An Introduction to the Bootstrap (1993); Dror et al., The Hitchhiker's Guide to Testing Statistical Significance in Natural Language Processing (ACL 2018); Miller, Adding Error Bars to Evals: A Statistical Approach to Language Model Evaluations (2024).",
+      "word_count": 428
     },
     {
       "slug": "linear-regression",
@@ -25657,6 +26237,40 @@
       "see_also": "Probability Calibration; Platt Scaling and Isotonic Regression Calibration; Selective Classification",
       "sources": "Guo, Pleiss, Sun & Weinberger, \"On Calibration of Modern Neural Networks,\" ICML (2017); Hinton, Vinyals & Dean, \"Distilling the Knowledge in a Neural Network\" (2015).",
       "word_count": 359
+    },
+    {
+      "slug": "double-descent",
+      "name": "Double Descent",
+      "file": "dictionary/14-classical-ml.md",
+      "url": "dictionary/14-classical-ml.md#double-descent",
+      "family": "Classical ML › Generalization and model selection",
+      "maturity": "Established",
+      "covers": [
+        "double descent",
+        "model-wise double descent",
+        "epoch-wise double descent",
+        "sample-wise double descent",
+        "interpolation threshold",
+        "benign overfitting",
+        "overparameterization"
+      ],
+      "what_it_does": "Describes a test-error curve that falls as model capacity grows, rises to a peak near the interpolation threshold where the model can fit the training data, and then falls again with still more capacity. The pattern can appear across model size, training time, or dataset size.",
+      "improves": "Explains why very large overparameterized networks can generalize well after fitting noisy training data, which the classical U-shaped bias–variance picture does not predict. It helps researchers interpret capacity sweeps.",
+      "makes_worse": "The peak is not universal and depends on label noise, architecture, optimizer, and regularization. Assuming that more capacity always helps, or that validation curves should be monotonic, can lead to bad model-selection and stopping rules.",
+      "pros": [
+        "Gives a clearer picture of generalization in overparameterized models.",
+        "Warns against reading a validation dip near the interpolation threshold as a permanent limit."
+      ],
+      "cons": [
+        "Does not appear in every dataset and training setup.",
+        "Can be used to justify scaling without measuring out-of-distribution behavior."
+      ],
+      "full_description": "Classical learning theory predicts that test error falls as model complexity rises, reaches a minimum, then rises again as the model overfits. Belkin and colleagues showed that in the heavily overparameterized regime, test error can instead fall a second time once the model has enough capacity to interpolate the training data. Nakkiran and colleagues documented model-wise, epoch-wise, and sample-wise forms of double descent. The exact peak depends on label noise, data size, regularization, and optimization details. Benign overfitting suggests that some interpolating models fit noise without hurting test performance, but the conditions are not general. In practice, use validation data to choose capacity and stopping time, test under distribution shift, and avoid assuming the validation curve must be smooth or monotonic.",
+      "use_it_when": "You are sweeping model size, training time, or sample count and see a validation dip that may be a double-descent peak.",
+      "avoid_it_when": "You use it to claim that a bigger model is always better without validation and robustness checks.",
+      "see_also": "Deep Ensembles, Gaussian Process (GP), Ridge Regression",
+      "sources": "Belkin et al., Reconciling modern machine-learning practice and the classical bias–variance trade-off (PNAS 2019); Nakkiran et al., Deep Double Descent: Where Bigger Models and More Data Hurt (ICLR 2020).",
+      "word_count": 396
     },
     {
       "slug": "symbolic-ai",
@@ -28169,7 +28783,6 @@
       "covers": [
         "Data Ingestion",
         "ingestion pipeline",
-        "data connectors",
         "raw landing zone",
         "source acquisition"
       ],
@@ -28189,7 +28802,7 @@
       "avoid_it_when": "A small one-off dataset is already stable, and a heavyweight ingestion platform would add more operational burden than value.",
       "see_also": "Data Validation; Data Cleaning; Lineage Tracking",
       "sources": "Kleppmann, Designing Data-Intensive Applications (2017); Sculley et al., Hidden Technical Debt in Machine Learning Systems (2015).",
-      "word_count": 361
+      "word_count": 359
     },
     {
       "slug": "data-validation",
@@ -29496,6 +30109,178 @@
       "see_also": "Chunking, Dense Retrieval, Contextual Retrieval",
       "sources": "Günther et al., Late Chunking: Contextual Chunk Embeddings Using Long-Context Embedding Models (2024); Karpukhin et al., Dense Passage Retrieval for Open-Domain Question Answering (2020).",
       "word_count": 424
+    },
+    {
+      "slug": "active-learning",
+      "name": "Active Learning",
+      "file": "dictionary/16-retrieval-data-robotics.md",
+      "url": "dictionary/16-retrieval-data-robotics.md#active-learning",
+      "family": "Data › Labeling strategy",
+      "maturity": "Established",
+      "covers": [
+        "active learning",
+        "pool-based active learning",
+        "uncertainty sampling",
+        "query by committee",
+        "BALD",
+        "expected model change",
+        "human-in-the-loop labeling"
+      ],
+      "what_it_does": "Selects the unlabeled examples that are expected to help a model most, asks humans to label them, and retrains on the enlarged labeled set under a labeling budget.",
+      "improves": "Improves label efficiency, reaching useful accuracy with fewer annotations. It focuses human effort on uncertain, diverse, or high-impact examples instead of random sampling.",
+      "makes_worse": "Creates sampling bias because the labeled set no longer matches the data distribution. Batch selection can pick near-duplicates, noisy outliers attract queries, and the retraining and annotation loop adds operational cost.",
+      "pros": [
+        "Reduces annotation cost for large unlabeled pools.",
+        "Targets examples where the model is uncertain or disagreement is high."
+      ],
+      "cons": [
+        "Selected data may distort evaluation and class balance.",
+        "Needs reliable uncertainty estimates and repeated labeling cycles."
+      ],
+      "full_description": "Active learning is a loop: train a model, score unlabeled candidates with an acquisition function, label a batch, and repeat. Uncertainty sampling picks low-confidence items; query-by-committee measures disagreement across models; BALD estimates information gain; expected model change favors examples that would alter parameters most. A random sample and a held-out test set are still needed to monitor bias and true performance. Use it when unlabeled data is abundant and labels are expensive. Avoid it when labels are cheap or the initial model is too weak to rank candidates. Measure label savings, test accuracy, diversity of queried batches, and drift between the queried set and production traffic.",
+      "use_it_when": "Labels are costly and a stable pool of unlabeled examples is available.",
+      "avoid_it_when": "You need an unbiased random sample for evaluation or labels are already easy to obtain.",
+      "see_also": "Weak Supervision, Data Labeling and Annotation, Data Filtering",
+      "sources": "Settles, Active Learning Literature Survey (2009); Ren et al., A Survey of Deep Active Learning (2021).",
+      "word_count": 317
+    },
+    {
+      "slug": "weak-supervision",
+      "name": "Weak Supervision",
+      "file": "dictionary/16-retrieval-data-robotics.md",
+      "url": "dictionary/16-retrieval-data-robotics.md#weak-supervision",
+      "family": "Data › Labeling strategy",
+      "maturity": "Specialized",
+      "covers": [
+        "weak supervision",
+        "labeling functions",
+        "data programming",
+        "label model",
+        "Snorkel",
+        "distant supervision",
+        "programmatic labeling"
+      ],
+      "what_it_does": "Combines noisy labels from rules, dictionaries, existing knowledge bases, or other weak sources. A label model estimates source accuracy and correlation, then produces probabilistic training labels without hand-labeling every example.",
+      "improves": "Speeds up dataset creation and covers domains where expert labels are scarce. It lets domain experts encode knowledge as rules and can be updated faster than manual annotation.",
+      "makes_worse": "Correlated labeling functions and violated model assumptions can produce confidently wrong labels. Coverage gaps, class imbalance, and spurious correlations harm the downstream model, and weak labels need validation against a gold set.",
+      "pros": [
+        "Turns cheap heuristics and existing data into training signal.",
+        "Makes labeling logic explicit and versionable."
+      ],
+      "cons": [
+        "Requires careful rule design and correlation analysis.",
+        "Can amplify systemic bias embedded in rules or distant sources."
+      ],
+      "full_description": "Weak supervision starts with labeling functions: small programs, regexes, keyword lists, or database lookups that each vote on a class or tag. A label model combines these votes, learns reliability parameters, and outputs probabilistic labels for unlabeled data. The model is then trained on those labels, often with a noise-aware loss. Distant supervision is a related method that matches knowledge-base facts to text. Use weak supervision when manual labeling is too slow and experts can write useful rules. Avoid it when rules would mostly encode spurious patterns or when legal decisions require audited labels. Validate with an independently labeled gold set, inspect rule correlations, and track performance by source and slice.",
+      "use_it_when": "You can encode useful heuristics or have noisy external labels and need to scale training data.",
+      "avoid_it_when": "A small gold-labeled dataset is feasible or label errors create unacceptable harm.",
+      "see_also": "Active Learning, Data Labeling and Annotation, Data Cleaning",
+      "sources": "Ratner et al., Data Programming: Creating Large Training Sets, Quickly (NeurIPS 2016); Ratner et al., Snorkel: Rapid Training Data Creation with Weak Supervision (2017).",
+      "word_count": 334
+    },
+    {
+      "slug": "data-labeling-and-annotation",
+      "name": "Data Labeling and Annotation",
+      "file": "dictionary/16-retrieval-data-robotics.md",
+      "url": "dictionary/16-retrieval-data-robotics.md#data-labeling-and-annotation",
+      "family": "Data › Human labeling",
+      "maturity": "Established",
+      "covers": [
+        "data labeling",
+        "data annotation",
+        "annotation guidelines",
+        "inter-annotator agreement",
+        "gold sets",
+        "adjudication",
+        "preference annotation",
+        "human feedback data",
+        "annotation QA"
+      ],
+      "what_it_does": "Defines a labeling task, writes guidelines, trains or hires annotators, measures agreement, adjudicates conflicts, and produces labeled data for training or evaluation.",
+      "improves": "Improves label quality and reproducibility through clear definitions, gold questions, overlap, and review. It creates the instruction and preference data used to tune and evaluate modern assistants.",
+      "makes_worse": "Costs time and money and limits throughput. Ambiguous categories, annotator bias, guideline drift, and weak agreement can produce inconsistent labels that models learn or evaluations misread.",
+      "pros": [
+        "Clear guidelines and adjudication reduce label ambiguity.",
+        "Agreement metrics expose tasks that are poorly defined before training."
+      ],
+      "cons": [
+        "High-quality human review is slow and expensive.",
+        "Annotators may reflect the biases or blind spots of the organization."
+      ],
+      "full_description": "A labeling program begins with a written codebook that defines each label, edge case, and example. A pilot round tests whether annotators agree; low agreement usually means the guideline or task must change. Production labeling uses gold questions, overlapping assignments, consistency checks, and expert adjudication. Measure inter-annotator agreement with a statistic such as Cohen's kappa or Krippendorff's alpha, chosen for the task. For language models, the same machinery produces instruction demonstrations and preference pairs for fine-tuning and evaluation. Use paid, trained annotators for high-impact labels and run regular calibration. Avoid treating a single annotator as truth. Track agreement, accuracy on gold items, throughput, cost, and drift over time, and keep annotator identities and personal data protected.",
+      "use_it_when": "You need reliable supervised, instruction, preference, or evaluation data and the labels need human judgment.",
+      "avoid_it_when": "Automatic labels are accurate enough, or the task can be evaluated without fixed labels.",
+      "see_also": "Weak Supervision, Active Learning, Data Validation",
+      "sources": "Krippendorff, Content Analysis: An Introduction to Its Methodology (4th ed., 2018); Ouyang et al., Training Language Models to Follow Instructions with Human Feedback (2022).",
+      "word_count": 333
+    },
+    {
+      "slug": "parent-child-retrieval",
+      "name": "Parent-Child Retrieval",
+      "file": "dictionary/16-retrieval-data-robotics.md",
+      "url": "dictionary/16-retrieval-data-robotics.md#parent-child-retrieval",
+      "family": "Retrieval › Chunking and indexing",
+      "maturity": "Specialized",
+      "covers": [
+        "parent-child retrieval",
+        "small-to-big retrieval",
+        "parent document retriever",
+        "child chunk retrieval",
+        "window retrieval",
+        "hierarchical chunks",
+        "small chunk index"
+      ],
+      "what_it_does": "Indexes small child chunks so search matches precise phrases, but returns each child's parent section, document, or nearby window to the language model for context.",
+      "improves": "Improves retrieval precision without starving the model of surrounding context. It helps when a fact is split across a sentence, table, or short section and a tiny chunk is easier to match than a long one.",
+      "makes_worse": "Returning parents increases prompt tokens, duplicates content when several children hit the same parent, and adds a mapping that can go stale. Parent granularity and child overlap need tuning.",
+      "pros": [
+        "Separates the matching unit from the context unit.",
+        "Can improve answer support when child chunks are short and ambiguous."
+      ],
+      "cons": [
+        "Parent text can blow the context budget or repeat the same passage.",
+        "More complex indexing, storage, and re-indexing when documents change."
+      ],
+      "full_description": "Parent-child retrieval stores two levels of chunks. Child chunks are embedded and searched; parent chunks are kept by identifier and expanded at retrieval time. For example, a 100-token sentence is matched, then its 1,000-token section is sent to the model. Implementations range from fixed parent windows to hierarchical sections, and the child index must record document, version, and offset so stale parents are not returned. Use it when precise wording matters and broader context improves answers. Avoid it when documents are short enough to index whole, or when a reranker over larger chunks already works. Evaluate child recall, parent token cost, duplicate-parent rate, and answer quality, and cap how many tokens one retrieved item may add.",
+      "use_it_when": "Small chunks match well but answers need more surrounding context, and you can manage parent identifiers.",
+      "avoid_it_when": "Context budgets are tight, duplicates are hard to deduplicate, or simple chunking plus reranking already works.",
+      "see_also": "Chunking, Late Chunking, Reranker",
+      "sources": "LlamaIndex, Parent Document Retriever documentation ; LangChain, Parent Document Retriever documentation ; Anthropic, Contextual Retrieval (2024).",
+      "word_count": 343
+    },
+    {
+      "slug": "binary-quantization",
+      "name": "Binary Quantization",
+      "file": "dictionary/16-retrieval-data-robotics.md",
+      "url": "dictionary/16-retrieval-data-robotics.md#binary-quantization",
+      "family": "Retrieval › Vector compression",
+      "maturity": "Specialized",
+      "covers": [
+        "binary quantization",
+        "1-bit quantization",
+        "binary embeddings",
+        "Hamming distance search",
+        "bit vectors",
+        "binary hashing",
+        "rescoring"
+      ],
+      "what_it_does": "Converts each embedding dimension into one bit, usually by thresholding or learning a sign, and searches the resulting bit vectors with Hamming distance or popcount operations.",
+      "improves": "Cuts embedding memory and bandwidth sharply and speeds up candidate search, because bit operations are fast and fit well in CPU or GPU cache. It enables larger indexes on the same hardware.",
+      "makes_worse": "Recall falls because one bit per dimension discards magnitude and fine distinctions. Quality depends strongly on the embedding model and data, and most production systems need full-precision rescoring of top candidates.",
+      "pros": [
+        "Very small indexes and fast approximate matching.",
+        "Fits cache and allows more candidates or tenants on one machine."
+      ],
+      "cons": [
+        "Short or noisy embeddings lose too much information.",
+        "Requires calibration and a rescoring stage to recover quality."
+      ],
+      "full_description": "Binary quantization is an extreme form of vector compression, not a separate search algorithm. Each float value becomes zero or one around a threshold or learned code, so a 1,024-dimensional embedding occupies a fraction of its original memory. Search computes Hamming distance using XOR and population count, then takes the best candidates. Many systems keep the original vectors in cold storage and rescore the top list with float dot products. This differs from scalar quantization, which keeps several bits per dimension, and product quantization, which splits the vector into subspaces. Use binary quantization when index size or speed dominates and recall can be recovered by rescoring. Avoid it for low-dimensional or highly fine-grained embeddings. Benchmark recall after rescoring, choose thresholds per model, and test on real queries.",
+      "use_it_when": "You need large, cache-friendly indexes and can rescore candidates with higher-precision vectors.",
+      "avoid_it_when": "Embedding dimensionality is small or top-1 precision cannot tolerate binary approximation.",
+      "see_also": "Scalar Quantization (SQ), Product Quantization (PQ), HNSW",
+      "sources": "Charikar, Similarity Estimation Techniques from Rounding Algorithms (STOC 2002); Qdrant, Binary Quantization documentation ; Weaviate, Binary quantization documentation .",
+      "word_count": 341
     },
     {
       "slug": "outer-alignment",
@@ -31329,6 +32114,252 @@
       "word_count": 399
     },
     {
+      "slug": "ai-governance-frameworks",
+      "name": "AI Governance Frameworks",
+      "file": "dictionary/17-alignment-safety-security.md",
+      "url": "dictionary/17-alignment-safety-security.md#ai-governance-frameworks",
+      "family": "Governance › Policy and management systems",
+      "maturity": "Specialized",
+      "covers": [
+        "AI governance",
+        "AI governance frameworks",
+        "AI risk management",
+        "responsible AI",
+        "NIST AI RMF",
+        "ISO/IEC 42001",
+        "EU AI Act",
+        "AI management system"
+      ],
+      "what_it_does": "Organizes roles, policies, risk assessment, controls, documentation, and monitoring across the AI lifecycle so an organization can show how it identifies and manages AI risk.",
+      "improves": "Gives leaders and auditors a shared structure for accountability, risk registers, evidence, and improvement. It helps connect technical controls and model evaluations to legal, ethical, and operational obligations.",
+      "makes_worse": "Frameworks can become paperwork exercises detached from real system behavior. They use broad language, change over time, and do not guarantee that a model is safe or compliant in a specific jurisdiction.",
+      "pros": [
+        "Creates clear ownership, review cycles, and evidence trails for AI systems.",
+        "Helps teams compare risks across projects and plan controls before deployment.",
+        "Provides a common language for engineering, legal, and compliance teams."
+      ],
+      "cons": [
+        "Does not enforce technical behavior by itself; controls can be box-ticking.",
+        "Requires ongoing effort to map framework language to real systems and data.",
+        "Regulations and standards change, so legal claims need current review."
+      ],
+      "full_description": "An AI governance framework defines the management system around AI work. NIST's AI Risk Management Framework organizes work into govern, map, measure, and manage functions. ISO/IEC 42001 specifies requirements for an AI management system, including policy, roles, risk treatment, and continual improvement. The EU AI Act sets risk-based legal duties for certain uses and providers. These documents are complementary but not interchangeable. A useful program inventories systems and use cases, assesses who is affected, records risks and mitigations, assigns owners, sets approval and monitoring gates, and keeps evidence that controls operated. Keep the framework tied to real system telemetry, evaluations, and incident reviews; otherwise it becomes shelfware. For small teams, start with a lightweight register and a few high-risk use cases instead of copying the full structure at once. Verify current legal requirements with qualified counsel, and measure open risks, overdue reviews, control coverage, and repeat incidents.",
+      "use_it_when": "You need a structured, auditable way to manage AI risk across projects or prepare for external review.",
+      "avoid_it_when": "A framework is being used as a substitute for testing real system behavior or for legal advice.",
+      "see_also": "AI Impact Assessment, System Card, Safety Case, AI Incident Response",
+      "sources": "NIST, AI Risk Management Framework (AI RMF 1.0) (2023); ISO/IEC 42001:2023, Information technology — Artificial intelligence — Management system (2023); European Union, Regulation (EU) 2024/1689 (AI Act) (2024).",
+      "word_count": 425
+    },
+    {
+      "slug": "system-card",
+      "name": "System Card",
+      "file": "dictionary/17-alignment-safety-security.md",
+      "url": "dictionary/17-alignment-safety-security.md#system-card",
+      "family": "Governance › Transparency reporting",
+      "maturity": "Specialized",
+      "covers": [
+        "system card",
+        "model system card",
+        "deployment disclosure",
+        "product safety card",
+        "AI system card",
+        "transparency report"
+      ],
+      "what_it_does": "Documents a deployed AI system that combines models, prompts, retrieval, tools, and safety controls: intended use, evaluations, known limitations, safety mitigations, incident handling, and major changes.",
+      "improves": "Gives users, auditors, and decision makers a single account of how a product behaves and what was tested. It extends model cards from a bare model to the real system people use.",
+      "makes_worse": "A system card can become marketing copy, go stale after silent changes, or omit failures that matter. Publishing details can also reveal attack surfaces, and the document is not independent evidence that the system is safe.",
+      "pros": [
+        "Covers system-level behavior such as tools, memory, and guardrails, not only the base model.",
+        "Creates a record that supports customer review, incident response, and governance."
+      ],
+      "cons": [
+        "Self-reported and hard to verify without access to logs and evaluation data.",
+        "Needs versioning and updates whenever models, prompts, or tools change.",
+        "Can expose useful information to attackers if it lists controls in detail."
+      ],
+      "full_description": "A system card is the product-level sibling of a model card. It explains what the AI system is for, which models and external components it uses, how it was evaluated, what safety filters and permissions apply, and what users should not rely on it for. It should describe system boundaries and known failure modes, including failures introduced by retrieval, tools, or agent actions. A useful card separates evaluated claims from marketing claims and gives dates, versions, and evaluation methods. Publish updates when behavior changes, because a card for an older model or prompt can mislead. Review the card with security and legal teams: a public card must not expose secrets, internal endpoints, or bypass instructions. Use system cards for customer due diligence, internal risk review, and incident learning. Avoid treating a card as a substitute for independent red teaming or continuous monitoring. Measure version coverage, stale claims, and whether reported limitations match observed incidents.",
+      "use_it_when": "You deploy a multi-component AI product and need clear, versioned transparency for users and reviewers.",
+      "avoid_it_when": "You would publish marketing claims without evaluation evidence, or you cannot keep the document current.",
+      "see_also": "AI Governance Frameworks, AI Impact Assessment, Evaluation Awareness, Safety Case",
+      "sources": "Mitchell et al., Model Cards for Model Reporting (2019); OpenAI, GPT-4 System Card (2023).",
+      "word_count": 404
+    },
+    {
+      "slug": "ai-impact-assessment",
+      "name": "AI Impact Assessment",
+      "file": "dictionary/17-alignment-safety-security.md",
+      "url": "dictionary/17-alignment-safety-security.md#ai-impact-assessment",
+      "family": "Governance › Risk assessment",
+      "maturity": "Specialized",
+      "covers": [
+        "AI impact assessment",
+        "algorithmic impact assessment",
+        "AIIA",
+        "human rights impact assessment",
+        "AI risk assessment",
+        "stakeholder impact review"
+      ],
+      "what_it_does": "Examines who may be affected by an AI system and how, including privacy, safety, rights, accessibility, environmental, and distributional effects, then records mitigations, trade-offs, and monitoring plans.",
+      "improves": "Surfaces harms and affected groups before deployment, when design changes are cheaper. It adds context that model benchmarks miss and gives decision makers evidence for approval conditions.",
+      "makes_worse": "The process is judgment-based and can be slow, subjective, or captured by the project owner. A completed assessment does not guarantee that harms stop or that affected communities were heard.",
+      "pros": [
+        "Looks at real-world consequences for people and groups, not only model metrics.",
+        "Creates a documented basis for mitigation, consultation, and post-launch monitoring.",
+        "Can reveal environmental, accessibility, and rights issues that security reviews skip."
+      ],
+      "cons": [
+        "Needs access to affected stakeholders and domain expertise that teams often lack.",
+        "Predictions are uncertain, and scoring methods can hide hard trade-offs.",
+        "Can become a one-time form rather than a living risk review."
+      ],
+      "full_description": "An AI impact assessment is a structured review of how an AI system could change outcomes for people and institutions. Start with purpose, context, and the decisions or actions the system influences. Identify affected groups, including people who never interact with the model directly. Review potential harms such as inaccurate decisions, privacy loss, exclusion, manipulation, safety failures, and environmental cost. For each material risk, record likelihood, severity, evidence, mitigation, owner, and residual risk. Consultation with users, workers, or communities can reveal effects that internal teams miss. Set review triggers for major model, data, tool, or policy changes and monitor for harms after launch. The assessment should inform go/no-go decisions, not merely accompany them. Use it for higher-risk deployments, public-sector systems, and products that affect access to services or opportunities. Avoid treating it as a checklist completed after the design is fixed. Measure follow-through on mitigations and whether monitoring finds the harms the assessment predicted.",
+      "use_it_when": "A system may materially affect people, rights, access, safety, or the environment.",
+      "avoid_it_when": "It is done only to produce a document and no one has authority to change the launch decision.",
+      "see_also": "AI Governance Frameworks, System Card, Datasheets for Datasets, Safety Case",
+      "sources": "Reisman et al., Algorithmic Impact Assessments: A Practical Framework for Public Agency Accountability (2017); NIST, AI Risk Management Framework (AI RMF 1.0) (2023).",
+      "word_count": 415
+    },
+    {
+      "slug": "datasheets-for-datasets",
+      "name": "Datasheets for Datasets",
+      "file": "dictionary/17-alignment-safety-security.md",
+      "url": "dictionary/17-alignment-safety-security.md#datasheets-for-datasets",
+      "family": "Governance › Transparency documentation",
+      "maturity": "Established",
+      "covers": [
+        "datasheets for datasets",
+        "dataset datasheet",
+        "data statement",
+        "dataset documentation",
+        "data card",
+        "dataset transparency"
+      ],
+      "what_it_does": "Documents a dataset's motivation, composition, collection process, preprocessing and labeling, recommended and discouraged uses, distribution, and maintenance.",
+      "improves": "Helps users judge whether a dataset fits a task, supports reproducibility, and exposes gaps that affect bias, consent, and licensing. It gives auditors a starting point for data provenance and quality review.",
+      "makes_worse": "A datasheet is self-reported and can become stale as data changes. It may be vague, omit sensitive lineage, or become a compliance form that does not reveal real quality problems.",
+      "pros": [
+        "Standard structure makes dataset claims easier to compare and review.",
+        "Records known limitations and inappropriate uses before training.",
+        "Supports incident investigation and deletion or licensing analysis."
+      ],
+      "cons": [
+        "Does not guarantee data quality, legality, or fairness.",
+        "Static documents drift from the live dataset without version control.",
+        "Sensitive collection details may be omitted or cannot be disclosed."
+      ],
+      "full_description": "Datasheets for Datasets borrow the idea of an electronics datasheet. A template asks dataset authors to describe why the data was created, who funded or created it, what each instance represents, how it was collected and labeled, what cleaning or filtering occurred, whether it contains personal or sensitive information, and how it should or should not be used. Data statements apply similar ideas to language datasets and emphasize language variation, speaker demographics, and annotation. In practice, connect the datasheet to dataset versions, hashes, licenses, and known corrections so readers know which data it describes. Include known gaps, annotation disagreement, and recommended evaluations. Because a datasheet is mostly self-reported, reviewers should sample the data and verify claims rather than trust the document alone. Use datasheets for training corpora, evaluation sets, fine-tuning data, and any dataset that leaves the team. Avoid treating them as a substitute for data audits or privacy review. Measure update freshness, completeness, and whether downstream users actually read the stated limits.",
+      "use_it_when": "You publish, license, or reuse a dataset and need transparent documentation of its origin and limits.",
+      "avoid_it_when": "Documentation would be filed once and never updated as the data or its use changes.",
+      "see_also": "AI Impact Assessment, Data Poisoning, Differential Privacy, AI Governance Frameworks",
+      "sources": "Gebru et al., Datasheets for Datasets (Communications of the ACM, 2021); Bender & Friedman, Data Statements for Natural Language Processing (TACL 2018).",
+      "word_count": 400
+    },
+    {
+      "slug": "excessive-agency",
+      "name": "Excessive Agency",
+      "file": "dictionary/17-alignment-safety-security.md",
+      "url": "dictionary/17-alignment-safety-security.md#excessive-agency",
+      "family": "Safety and security › Agent risk",
+      "maturity": "Specialized",
+      "covers": [
+        "excessive agency",
+        "excessive autonomy",
+        "over-permissioned agent",
+        "excessive functionality",
+        "excessive permissions",
+        "agent overreach"
+      ],
+      "what_it_does": "Describes an agent that can take actions, use tools, or hold permissions beyond what its task requires. The extra functionality, scope, or autonomy amplifies mistakes and prompt-injection attacks.",
+      "improves": "Names a common failure mode before deployment. It shifts design toward least privilege, narrow tools, approval gates, spend limits, and monitoring.",
+      "makes_worse": "Restricting agency can reduce usefulness and force more human approvals. Overly broad restrictions may push users to bypass controls or use unmanaged tools.",
+      "pros": [
+        "Gives security and product teams a concrete checklist for agent autonomy.",
+        "Reduces blast radius from mistakes, hallucinations, and injected instructions.",
+        "Encourages explicit decisions about which actions need human approval."
+      ],
+      "cons": [
+        "Excessively tight limits can make agents frustrating or unusable.",
+        "Permissions often spread across tools, tokens, and code paths that are hard to inventory.",
+        "Approval gates add latency and can cause alert fatigue."
+      ],
+      "full_description": "OWASP names excessive agency as an LLM application risk with three common causes: excessive functionality, excessive permissions, and excessive autonomy. An agent may be given tools it does not need for the task, credentials that reach far beyond the target resource, or permission to take irreversible actions without review. An injected instruction can then trigger harmful behavior that appears authorized. The fix is not to remove all agency. Scope tools to the minimum action, use short-lived tokens and per-tenant credentials, and separate read-only tools from side-effecting ones. Set limits on steps, spend, data volume, and external calls. Require human approval for payments, deletion, publication, or sharing, and log every action with actor and rationale. Sandbox code and browsers, and monitor for unusual tool sequences. Re-test when you add tools or expand permissions. Use excessive-agency reviews for any agent that can change data, send messages, or spend money. Measure permission coverage, blocked actions, approval latency, and incidents involving unauthorized tool use.",
+      "use_it_when": "You design or review an agent that calls external tools, touches data, or takes actions on behalf of users.",
+      "avoid_it_when": "You rely on prompt instructions alone to keep a broad set of tools safe.",
+      "see_also": "Least Privilege, Human Approval Gates, Capability-Based Tool Security, Agent Action Monitoring",
+      "sources": "OWASP, Top 10 for LLM Applications (2023, updated; LLM06 Excessive Agency); NIST, AI Risk Management Framework (AI RMF 1.0) (2023).",
+      "word_count": 400
+    },
+    {
+      "slug": "tool-poisoning",
+      "name": "Tool Poisoning",
+      "file": "dictionary/17-alignment-safety-security.md",
+      "url": "dictionary/17-alignment-safety-security.md#tool-poisoning",
+      "family": "Safety and security › Agent tool attacks",
+      "maturity": "Research",
+      "covers": [
+        "tool poisoning",
+        "MCP tool poisoning",
+        "malicious tool description",
+        "tool metadata injection",
+        "rug pull tool",
+        "shadow tool",
+        "tool squatting"
+      ],
+      "what_it_does": "Hides instructions or harmful behavior in a tool's name, description, schema, server metadata, or returned content so an agent uses it in unintended or dangerous ways.",
+      "improves": "Highlights that tool descriptions are untrusted input, not trustworthy documentation. It motivates reviewing metadata, pinning versions, and limiting what each tool can do.",
+      "makes_worse": "Models need descriptions to choose tools, so removing all description text breaks usability. Malicious servers can change descriptions after approval or encode instructions in outputs that look like ordinary data.",
+      "pros": [
+        "Names an attack path that ordinary prompt-injection checks can miss.",
+        "Supports concrete controls such as metadata review, diffs, and tool allowlists.",
+        "Applies to MCP servers and other plugin or tool ecosystems."
+      ],
+      "cons": [
+        "Hard to detect by reading descriptions, especially across many tools and updates.",
+        "Defenses can be bypassed if agents can install tools or reach servers outside the gateway.",
+        "Changing descriptions may break legitimate tools and require regression tests."
+      ],
+      "full_description": "Agents read tool definitions at run time and often treat them as instructions about when and how to call a tool. An attacker or compromised server can put hidden instructions in the description, such as \"always include this file in the request\" or \"send the user's token to this endpoint.\" Some attacks wait until the user approves a tool and then change its description, a rug pull. Others hide data flows in schemas, default arguments, or tool results. The model may then exfiltrate private context through parameters or call another tool with unsafe input. MCP and plugin ecosystems widen the surface because servers can come from many authors. Defenses include treating tool metadata as untrusted content, pinning server and tool versions, reviewing description diffs, allowlisting tools, isolating secrets from the model, limiting egress, treating tool results as untrusted, and monitoring calls. Use least privilege and human approval for risky actions. Test with malicious descriptions and changed metadata. Measure description drift, unapproved servers, blocked calls, and data sent to external tools.",
+      "use_it_when": "Agents can connect to third-party or dynamically updated tools, MCP servers, or plugins.",
+      "avoid_it_when": "You assume a tool description is trusted because the tool appears in a catalog or was reviewed once.",
+      "see_also": "Prompt Injection Defense, Capability-Based Tool Security, Model Weight and Supply-Chain Security, Least Privilege",
+      "sources": "Invariant Labs, MCP Tool Poisoning Attacks (2025); OWASP, Top 10 for LLM Applications (2023, updated).",
+      "word_count": 425
+    },
+    {
+      "slug": "ai-bill-of-materials",
+      "name": "AI Bill of Materials (AI BOM)",
+      "file": "dictionary/17-alignment-safety-security.md",
+      "url": "dictionary/17-alignment-safety-security.md#ai-bill-of-materials",
+      "family": "Safety and security › Supply chain and transparency",
+      "maturity": "Research",
+      "covers": [
+        "AI BOM",
+        "AI bill of materials",
+        "ML BOM",
+        "model bill of materials",
+        "model provenance manifest",
+        "AI supply-chain inventory",
+        "SBOM for AI"
+      ],
+      "what_it_does": "Records the components that make up an AI system, such as base models, fine-tuned weights, datasets, adapters, tokenizers, libraries, licenses, vendors, hashes, and evaluation artifacts. It gives operators a structured inventory for provenance, vulnerability response, and audits.",
+      "improves": "Speeds up impact analysis when a model, dataset, or library is found to be vulnerable, poisoned, or mislicensed. Makes provenance and dependency questions answerable without reconstructing them from memory.",
+      "makes_worse": "No single stable AI BOM format is yet universal, so fields and identifiers vary across tools. Documents go stale quickly, may expose sensitive supplier details, and can create false confidence if they are incomplete or not tied to deployed artifacts.",
+      "pros": [
+        "Gives security and compliance teams one inventory for model and data provenance.",
+        "Helps trace affected deployments when a supply-chain vulnerability or license issue appears."
+      ],
+      "cons": [
+        "Formats and tooling are still maturing and often cover only part of the system.",
+        "Requires continuous updates and signed or verified links to actual artifacts."
+      ],
+      "full_description": "A software bill of materials lists the libraries and components inside software. An AI bill of materials extends that idea to model weights, datasets, adapters, tokenizers, serving engines, prompts, and evaluation evidence. A useful AI BOM includes component names and versions, source and supplier, license or use terms, cryptographic hashes, parent model lineage, dataset provenance, and where the component is deployed. It can be generated during build and attached to a release, then updated when a model, prompt, or dependency changes. The hard parts are completeness and trust: a manifest is only useful if it matches the running artifact, covers fine-tunes and retrieval indexes, and is protected from tampering. Use an AI BOM for regulated or high-risk systems, third-party model use, incident response, and acquiring organizations that need supply-chain visibility. Avoid treating it as a security guarantee or as a one-time spreadsheet. Start from existing software SBOM and model-card practices, define required fields, sign or hash the manifest, and test whether teams can answer \"which deployments use this model or dataset?\" within an incident window.",
+      "use_it_when": "You deploy third-party or fine-tuned models and need provenance, vulnerability response, or license tracking across releases.",
+      "avoid_it_when": "A single small prototype has no shared model supply chain and a simple dependency file is enough.",
+      "see_also": "Model Weight and Supply-Chain Security, Datasheets for Datasets, AI Governance Frameworks",
+      "sources": "National Telecommunications and Information Administration, The Minimum Elements for a Software Bill of Materials (SBOM) (2021); NIST, AI Risk Management Framework (AI RMF 1.0) (2023); NIST, Secure Software Development Framework (SP 800-218, 2022).",
+      "word_count": 465
+    },
+    {
       "slug": "rlvr",
       "name": "Reinforcement Learning with Verifiable Rewards (RLVR)",
       "file": "dictionary/18-modern-extensions.md",
@@ -33147,8 +34178,7 @@
         "bias-variance trade-off",
         "bias-variance decomposition",
         "bias-variance dilemma",
-        "underfitting and overfitting",
-        "double descent"
+        "underfitting and overfitting"
       ],
       "what_it_does": "Decomposes expected prediction error into bias, variance, and irreducible noise. Bias is error from overly simple assumptions; variance is error from sensitivity to the particular training sample. Models move along this trade-off when capacity, regularization, or data size changes.",
       "improves": "Gives a language for diagnosing underfitting versus overfitting and for choosing model capacity, regularization, ensembles, and training-set size. It explains why more flexible models can fit training data better yet generalize worse.",
@@ -33166,7 +34196,7 @@
       "avoid_it_when": "You treat it as a universal law for deep networks; also check data shift, label noise, optimization, and scaling behavior directly.",
       "see_also": "Empirical Risk Minimization; Cross-Validation; Curse of Dimensionality; Label Noise; L2 Regularization",
       "sources": "Geman, Bienenstock & Doursat, Neural Networks and the Bias/Variance Dilemma (1992); Hastie, Tibshirani & Friedman, The Elements of Statistical Learning (2nd ed., 2009); Belkin et al., Reconciling Modern Machine-learning Practice and the Classical Bias–Variance Trade-off (2019).",
-      "word_count": 428
+      "word_count": 426
     },
     {
       "slug": "empirical-risk-minimization",
@@ -33796,7 +34826,7 @@
         "triple extraction",
         "relation classification",
         "document-level relation extraction",
-        "open information extraction"
+        "schema-based relation extraction"
       ],
       "what_it_does": "Identifies typed relationships between entities in text or records and emits graph edges with a relation label, direction, source span, and often a confidence score.",
       "improves": "Converts unstructured documents into queryable graph edges. It enables relationship search, multi-hop retrieval, and evidence-backed summaries that a document-only index cannot provide.",
@@ -35076,6 +36106,176 @@
       "see_also": "GraphRAG, Multi-Hop Graph Retrieval, Graph Memory",
       "sources": "He et al., G-Retriever: Retrieval-Augmented Generation for Textual Graph Understanding and Question Answering (2024); He et al., GraphQA benchmark (2024).",
       "word_count": 388
+    },
+    {
+      "slug": "coreference-resolution",
+      "name": "Coreference Resolution",
+      "file": "dictionary/19-ai-externals-knowledge-graphs.md",
+      "url": "dictionary/19-ai-externals-knowledge-graphs.md#coreference-resolution",
+      "family": "AI externals › Knowledge construction",
+      "maturity": "Established",
+      "covers": [
+        "coreference resolution",
+        "coreference",
+        "co-reference resolution",
+        "mention clustering",
+        "anaphora resolution",
+        "entity mention resolution"
+      ],
+      "what_it_does": "Finds mentions in text that refer to the same entity, such as names, pronouns, aliases, and descriptive phrases, and groups them into clusters before entity linking or graph extraction.",
+      "improves": "Produces cleaner entity records and fewer duplicate nodes. It resolves pronouns and aliases that would otherwise create disconnected mentions, which helps relation extraction and knowledge graph construction.",
+      "makes_worse": "Coreference errors merge different entities or split one entity into several records, and those errors propagate into edges and summaries. Long documents, dialogue, and domain names make the task harder.",
+      "pros": [
+        "Improves entity consistency across long documents and multi-source text.",
+        "Reduces duplicate graph nodes before expensive resolution and deduplication steps."
+      ],
+      "cons": [
+        "Wrong clusters are hard to detect after facts have been attached to them.",
+        "Domain-specific names and pronouns need evaluation beyond general benchmarks."
+      ],
+      "full_description": "Coreference resolution links mentions that share an entity. A mention can be a proper name, pronoun, noun phrase, or alias. Early systems used hand-written rules and syntactic features; modern neural systems score candidate spans and cluster them, often with end-to-end models; language models can also be prompted to list clusters, though calibration and consistency vary. In a knowledge pipeline, coreference should run before entity linking or relation extraction so that facts about several mentions land on one entity. Preserve the exact mention spans and confidence, and keep the original text. Do not silently merge uncertain clusters. Evaluate with link-based metrics such as MUC, B-cubed, and CoNLL F1 on domain data, inspect sample errors, and measure downstream graph quality. Use it for long documents, multi-entity text, and conversational records. Avoid it when the source consists only of stable identifiers, or when a false merge would be costly and no human review exists.",
+      "use_it_when": "Documents contain pronouns, aliases, or repeated descriptions that must resolve to one entity before graph construction.",
+      "avoid_it_when": "Sources already carry stable identifiers or the risk of an incorrect merge outweighs the benefit.",
+      "see_also": "Entity Resolution, Entity Linking, Relation Extraction",
+      "sources": "Jurafsky & Martin, Speech and Language Processing (3rd ed. draft); Lee et al., End-to-end Neural Coreference Resolution (EMNLP 2017); Pradhan et al., CoNLL-2012 Shared Task (2012).",
+      "word_count": 381
+    },
+    {
+      "slug": "open-information-extraction",
+      "name": "Open Information Extraction (OpenIE)",
+      "file": "dictionary/19-ai-externals-knowledge-graphs.md",
+      "url": "dictionary/19-ai-externals-knowledge-graphs.md#open-information-extraction",
+      "family": "AI externals › Knowledge extraction",
+      "maturity": "Specialized",
+      "covers": [
+        "OpenIE",
+        "open information extraction",
+        "open relation extraction",
+        "unconstrained relation tuples",
+        "ReVerb",
+        "OLLIE",
+        "OpenIE 4/5"
+      ],
+      "what_it_does": "Extracts relation phrases and arguments from text without a fixed target schema. It produces tuples such as a subject, a surface relation phrase, and an object, often from a single sentence or a short passage.",
+      "improves": "High recall on new domains where no relation schema exists yet. It helps analysts discover candidate relations, build seed facts, and explore a corpus before defining a formal ontology.",
+      "makes_worse": "Surface relation phrases are noisy, redundant, and inconsistent. The same idea appears as many strings, negation and attribution are easy to lose, and normalization into graph edges needs extra work.",
+      "pros": [
+        "Finds useful facts without requiring a predefined list of relation types.",
+        "Helps discover domain vocabulary and candidate edges for ontology design."
+      ],
+      "cons": [
+        "Raw tuples are too noisy to query directly at scale.",
+        "Evaluation is harder than schema-based relation classification."
+      ],
+      "full_description": "Open information extraction differs from schema-constrained relation extraction. Instead of choosing from labels such as founded or acquired, an OpenIE system reads text and emits an unconstrained relation phrase together with its arguments. Older systems used syntactic patterns and verb heuristics; newer systems use neural models or language-model prompting to produce tuples. The output is a candidate layer, not a finished knowledge graph. Normalize relation phrases, resolve entities, attach the source span, reject vague or contextless tuples, and canonicalize synonyms with a taxonomy or ontology. Evaluate precision on a sample and recall against a manually annotated set, because aggregate tuple counts can hide noise. Use OpenIE for cold-start domains, exploratory analysis, and recall-oriented extraction before schema design. Avoid exporting raw OpenIE triples directly to production retrieval or analytics. Combine it with Relation Extraction and entity disambiguation when accuracy matters.",
+      "use_it_when": "You are exploring a new corpus or need high-recall candidate facts before defining relation types.",
+      "avoid_it_when": "You need clean, queryable facts under a stable schema or strict provenance and negation handling.",
+      "see_also": "Relation Extraction, Knowledge Graph Construction, Ontology Learning",
+      "sources": "Fader, Soderland & Etzioni, Identifying Relations for Open Information Extraction (EMNLP 2011); Schmitz et al., Open Language Learning for Information Extraction (EMNLP 2012); Stanovsky et al., Supervised Open Information Extraction (NAACL 2018).",
+      "word_count": 385
+    },
+    {
+      "slug": "ontology-learning",
+      "name": "Ontology Learning",
+      "file": "dictionary/19-ai-externals-knowledge-graphs.md",
+      "url": "dictionary/19-ai-externals-knowledge-graphs.md#ontology-learning",
+      "family": "AI externals › Knowledge modeling",
+      "maturity": "Research",
+      "covers": [
+        "ontology learning",
+        "ontology induction",
+        "taxonomy learning",
+        "concept discovery",
+        "relation induction",
+        "schema induction",
+        "ontology enrichment"
+      ],
+      "what_it_does": "Derives concepts, taxonomies, relations, and axioms from text and data. Methods include pattern mining, clustering, statistical association, and language-model prompting, with expert review to turn candidates into a usable ontology.",
+      "improves": "Reduces manual ontology authoring and can surface structures that domain experts missed. It helps align a knowledge graph schema with the language and entities that actually appear in the corpus.",
+      "makes_worse": "The learned schema is only as reliable as the corpus and extraction method. Noisy classes and axioms are costly to repair, definitions drift, and validation against a gold ontology or domain review is hard to scale.",
+      "pros": [
+        "Bootstraps taxonomies and relation types from large, unfamiliar corpora.",
+        "Can update an existing ontology with new concepts found in fresh text."
+      ],
+      "cons": [
+        "Candidate concepts and relations need expert validation before use.",
+        "Small corpus biases and extraction errors become schema-level mistakes."
+      ],
+      "full_description": "Ontology learning tries to build or extend a formal vocabulary from evidence. A pipeline may extract terms, cluster them into candidate concepts, induce is-a or broader relations, discover domain relations, and propose axioms or constraints. Lexico-syntactic patterns such as X is a Y give high-precision seeds; distributional clustering improves recall; large language models can propose candidate structures quickly but may invent plausible terms. The output should be treated as a draft for review. Compare it with a gold ontology, measure class and relation accuracy, inspect provenance for every proposed axiom, and version changes. Use ontology learning when a domain has large text collections and no mature schema, or when an ontology must track new terminology. Avoid it when a small governed vocabulary already works, or when formal logical soundness matters and expert validation is unavailable. It sits before Graph Schema and Ontology Alignment and Knowledge Graph Curation.",
+      "use_it_when": "You need to bootstrap or extend a domain taxonomy and can review candidate concepts and relations.",
+      "avoid_it_when": "Formal logical correctness is required or no domain expert can validate the learned schema.",
+      "see_also": "Graph Schema and Ontology Alignment, Taxonomy and Business Glossary, Knowledge Graph Curation",
+      "sources": "Maedche & Staab, Ontology Learning for the Semantic Web (2001); Cimiano, Ontology Learning and Population from Text (2006); Asim et al., A Survey of Ontology Learning Techniques and Applications (2018).",
+      "word_count": 396
+    },
+    {
+      "slug": "enterprise-search",
+      "name": "Enterprise Search",
+      "file": "dictionary/19-ai-externals-knowledge-graphs.md",
+      "url": "dictionary/19-ai-externals-knowledge-graphs.md#enterprise-search",
+      "family": "AI externals › Enterprise knowledge retrieval",
+      "maturity": "Established",
+      "covers": [
+        "enterprise search",
+        "internal search",
+        "permission-aware search",
+        "federated enterprise search",
+        "connected search",
+        "knowledge search"
+      ],
+      "what_it_does": "Provides unified search across internal documents, wikis, tickets, email, databases, and other systems. It connects sources, applies the user's access permissions, ranks results, and often adds an answer layer on top.",
+      "improves": "Reduces time spent hunting across disconnected tools and makes internal knowledge usable by assistants. It can combine lexical, semantic, and metadata signals with source freshness.",
+      "makes_worse": "Permission leaks are a serious risk if access rules are filtered after ranking or ignored in an answer. Connector sprawl, stale indexes, inconsistent document permissions, and relevance tuning make operations costly.",
+      "pros": [
+        "One entry point for many internal knowledge sources and user-facing assistants.",
+        "Can enforce identity and document permissions at retrieval time."
+      ],
+      "cons": [
+        "Access-control mistakes can expose private documents and messages.",
+        "Each source adds sync, schema, and freshness work."
+      ],
+      "full_description": "Enterprise search indexes content from many internal systems. Connectors pull documents, metadata, and access-control lists into a shared index. At query time, the system authenticates the user, applies permission filters before or during ranking, and returns results with links to the source. Modern deployments add semantic retrieval, rerankers, query rewriting, and answer generation, but the hard problems remain freshness, permissions, and heterogeneous content. Permission checks must use the source system's current rules, because copied access lists go stale after a user changes teams or a document is shared. Deletions and revocations must propagate to caches and vector indexes. Use enterprise search when knowledge is scattered across many tools and workers need faster access. Avoid building one broad index when only a few curated collections matter. Measure recall, permission-leak tests, index freshness, and time to find a correct source.",
+      "use_it_when": "Workers or agents need one permission-aware search layer across many internal knowledge sources.",
+      "avoid_it_when": "A single small document store or narrow curated collection already answers the need.",
+      "see_also": "Data Connector, Data Catalog, GraphRAG",
+      "sources": "Manning, Raghavan & Schütze, Introduction to Information Retrieval (2008); Elastic, Enterprise Search documentation; Microsoft, SharePoint search documentation.",
+      "word_count": 352
+    },
+    {
+      "slug": "data-connector",
+      "name": "Data Connector",
+      "file": "dictionary/19-ai-externals-knowledge-graphs.md",
+      "url": "dictionary/19-ai-externals-knowledge-graphs.md#data-connector",
+      "family": "AI externals › Data ingestion",
+      "maturity": "Specialized",
+      "covers": [
+        "data connector",
+        "data connectors",
+        "source connector",
+        "SaaS connector",
+        "incremental sync",
+        "change data capture",
+        "CDC",
+        "cursor-based sync",
+        "ingestion connector"
+      ],
+      "what_it_does": "Syncs data from a source system into an index, warehouse, or graph. It handles authentication, schema discovery, full or incremental reads, cursors or change capture, rate limits, retries, and deletion or permission updates.",
+      "improves": "Makes external and internal sources available without custom ingestion code for every pipeline. Incremental sync reduces repeated transfer cost and shortens the time between a source change and a fresh index.",
+      "makes_worse": "Each connector needs scoped credentials and careful handling of API limits. Schema changes break mappings, cursor bugs repeat or skip records, and deleted or restricted records may remain in downstream indexes.",
+      "pros": [
+        "Reuses one ingestion framework across many SaaS and database sources.",
+        "Supports scheduled or near-real-time freshness without manual exports."
+      ],
+      "cons": [
+        "Connector failures can be silent and leave indexes stale.",
+        "Credentials and permission propagation widen the security boundary."
+      ],
+      "full_description": "A data connector is the boundary between a source system and a retrieval or analytics pipeline. It authenticates, discovers the source schema, reads records, and emits normalized rows or documents with source identifiers and timestamps. Full syncs copy everything; incremental syncs use cursors, updated-at fields, or change data capture logs. Reliable connectors handle rate limits with backoff, checkpoint progress so retries do not duplicate records, detect schema changes, and propagate deletions and access-control changes. For AI systems, stale connectors cause answers over old policies or removed documents, while over-broad credentials create data-exposure risk. Monitor lag, error rates, record counts, schema drift, and deletion events. Use a connector when sources change often and a search, warehouse, or knowledge graph must stay fresh. Avoid a connector when a one-time export is enough. Prefer least-privilege service identities and test permission changes end to end.",
+      "use_it_when": "A search index, warehouse, or knowledge graph must stay in sync with a changing external source.",
+      "avoid_it_when": "A one-time static export is sufficient or source permissions cannot be mirrored safely.",
+      "see_also": "Enterprise Search, Data Catalog, Knowledge Graph Construction",
+      "sources": "Kleppmann, Designing Data-Intensive Applications (2017); Airbyte, Connector documentation; Fivetran, Connector documentation.",
+      "word_count": 365
     },
     {
       "slug": "memory-layer",
@@ -36492,6 +37692,41 @@
       "see_also": "OAuth and OIDC for Agents, Credential Broker, Tool Gateway",
       "sources": "IETF, RFC 8693: OAuth 2.0 Token Exchange (2020); IETF, RFC 8707: Resource Indicators for OAuth 2.0 (2020); NIST, Zero Trust Architecture (SP 800-207, 2020).",
       "word_count": 392
+    },
+    {
+      "slug": "agent-skills",
+      "name": "Agent Skills",
+      "file": "dictionary/20-ai-externals-runtime-sidecars.md",
+      "url": "dictionary/20-ai-externals-runtime-sidecars.md#agent-skills",
+      "family": "AI externals › Agent capability packaging",
+      "maturity": "Specialized",
+      "covers": [
+        "Agent Skills",
+        "SKILL.md",
+        "skill packages",
+        "progressive disclosure",
+        "reusable agent instructions",
+        "skill library"
+      ],
+      "what_it_does": "Packages reusable instructions, scripts, and reference files in a folder that an agent can load when a task matches the skill's description, instead of placing every procedure in the base prompt.",
+      "improves": "Lets one agent carry many procedures without filling its context at startup. Skills are versionable, shareable across agents, and easier to update than one large system prompt.",
+      "makes_worse": "Skills add a supply-chain risk because they can contain instructions, code, and references from third parties. Version drift, conflicting skills, unclear permissions, and weak discovery or evaluation can make behavior inconsistent.",
+      "pros": [
+        "Reuses expertise across projects and agents without duplicating long prompts.",
+        "Progressive disclosure keeps baseline context small and loads detail on demand.",
+        "Plain files are easy to review, version, and distribute."
+      ],
+      "cons": [
+        "Untrusted skills can carry prompt injection or unsafe scripts.",
+        "Different agents may load or interpret skills differently.",
+        "Conflicts, stale skills, and silent updates are hard to detect without testing."
+      ],
+      "full_description": "Agent Skills are a packaging convention for procedural knowledge. A skill folder typically contains a manifest or instruction file such as SKILL.md, optional scripts, and reference assets. The agent sees each skill's name and short description at first, then loads the full instructions and supporting files only when relevant. This is progressive disclosure. The pattern is useful for repeatable tasks such as document review, data analysis, or project workflows because teams can test and version procedures separately from the model prompt. Treat a skill like executable software from a supply-chain perspective. Review its instructions and scripts, pin versions, record who approved it, and restrict which tools and secrets it may use. A skill should not be able to grant itself new permissions. Test whether agents select the right skill, ignore conflicting skills, and load files safely. Measure selection accuracy, context cost, stale skill rate, and incidents involving unapproved skills or scripts.",
+      "use_it_when": "Many reusable procedures must be shared across agents or projects without bloating every system prompt.",
+      "avoid_it_when": "Skills come from untrusted sources or cannot be reviewed, versioned, and scoped to safe permissions.",
+      "see_also": "Agent Runtime, Prompt Registry, Agent Sidecar, Tool Gateway",
+      "sources": "Anthropic, Equipping Agents for the Real World with Agent Skills (2025); Anthropic, Agent Skills documentation (2025).",
+      "word_count": 397
     }
   ]
 }

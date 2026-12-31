@@ -2100,4 +2100,70 @@ This file covers the main sequence-modeling families after recurrent networks: T
 
 ---
 
+<a id="mlp-mixer"></a>
+### MLP-Mixer
+
+**Family:** Architecture › Token-mixing architectures  
+**Maturity:** Research  
+**Covers:** MLP-Mixer, Mixer, token-mixing MLP, channel-mixing MLP, all-MLP architecture
+
+**What it does:** Divides an image into patch tokens and alternates two multilayer perceptrons. One mixes information across tokens for each channel, and the other mixes channels within each token. It uses no attention and no convolution.
+
+**Improves:** Gives vision models a simple block built from dense matrix multiplications. It is easy to implement, fits accelerator hardware well, and reaches strong image classification results when it is trained on large datasets.
+
+**Makes worse:** The token-mixing MLP scales quadratically with the number of tokens, so high-resolution inputs become expensive. It also lacks the content-dependent routing of attention and needs strong regularization and large training data to compete with convolutional or attention backbones.
+
+**Pros:**
+- Simple architecture with no attention kernels or convolution indexing logic.
+- Uses dense matrix operations that are straightforward to optimize on GPUs and TPUs.
+
+**Cons:**
+- Token-mixing cost grows quadratically as sequence length increases.
+- Less effective than attention when the task needs content-adaptive token interactions.
+
+**Full description:** An MLP-Mixer block splits an image into patches, projects them into token embeddings, and applies LayerNorm before the mixing steps. The token-mixing MLP transposes the token and channel axes and mixes across positions, so tokens exchange information for each channel. The channel-mixing MLP then acts on each token independently and mixes its features. Residual connections join both steps. The network ends with global average pooling and a linear classifier. The design trades the locality bias of a convolution and the adaptive routing of attention for a uniform, simple computation. It works best as a pretrained vision backbone or as a research baseline for comparing attention-free architectures. Measure image quality, pretraining cost, throughput at the target token count, and robustness under distribution shift.
+
+**Use it when:** You want a simple attention-free vision baseline or a backbone with dense, regular operations.
+
+**Avoid it when:** Inputs produce long token sequences, training data is limited, or the task needs content-dependent interactions.
+
+**See also:** [Transformer](#transformer), [FNet](#fnet), [Low-Rank Attention Approximations](#low-rank-attention-approximations); Vision Transformer (file 05)
+
+**Sources:** Tolstikhin et al., *MLP-Mixer: An all-MLP Architecture for Vision* (NeurIPS 2021); Touvron et al., *ResMLP: Feedforward networks for image classification with data-efficient training* (2021).
+
+---
+
+<a id="kolmogorov-arnold-network"></a>
+### Kolmogorov–Arnold Network (KAN)
+
+**Family:** Architecture › Learnable activation networks  
+**Maturity:** Research  
+**Covers:** KAN, Kolmogorov–Arnold Network, Kolmogorov-Arnold Networks, learnable edge functions, B-spline activation, learnable activations on edges
+
+**What it does:** Replaces fixed linear weights and fixed node activations with learnable univariate functions on the edges of the network, often parameterized as splines. Each edge transforms its input through a trainable curve, and nodes sum the incoming values.
+
+**Improves:** Offers a smooth function approximator whose edges can be inspected as one-dimensional curves. In some small-scale studies, the authors report compact networks and interpretable fits on scientific and mathematical tasks.
+
+**Makes worse:** Evaluating and training spline functions adds compute and memory cost. Tooling and large-scale evidence are still limited, so parameter-efficiency and interpretability claims need independent tests against tuned baselines.
+
+**Pros:**
+- Learnable edge functions can be plotted and inspected for simple problems.
+- Can approximate smooth low-dimensional functions with compact networks in reported experiments.
+
+**Cons:**
+- Spline evaluation and optimization cost rise with grid size and batch size.
+- Few large-scale replications; it is not a drop-in upgrade for standard MLP or Transformer layers.
+
+**Full description:** A Kolmogorov–Arnold Network builds on the Kolmogorov–Arnold representation theorem, which states that a continuous multivariate function can be represented through sums and compositions of univariate functions. KAN layers place learnable univariate functions on edges instead of learning only scalar weights. The functions are commonly represented with B-splines plus a residual base activation, and the spline grid can be refined during training. This changes where capacity lives: the learned function shape becomes part of the model parameters. It is an active research idea and is not yet a mature replacement for standard layers. Test it on small scientific or symbolic-fitting problems with matched parameter and compute budgets. Measure accuracy, training time, inference cost, and whether edge plots remain meaningful as the network grows.
+
+**Use it when:** You are researching compact function fitting or interpretable scientific models and can run careful matched-budget comparisons.
+
+**Avoid it when:** You need a proven production layer, large-scale language-model performance, or predictable training cost.
+
+**See also:** [MLP-Mixer](#mlp-mixer), [Transformer](#transformer); Multilayer Perceptron (file 01)
+
+**Sources:** Liu et al., *KAN: Kolmogorov–Arnold Networks* (2024).
+
+---
+
 

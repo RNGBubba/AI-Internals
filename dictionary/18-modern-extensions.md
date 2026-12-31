@@ -1824,7 +1824,7 @@ This file collects important AI internals that complement the core files. It foc
 
 **Family:** Learning theory › Generalization  
 **Maturity:** Established  
-**Covers:** bias-variance trade-off, bias-variance decomposition, bias-variance dilemma, underfitting and overfitting, double descent
+**Covers:** bias-variance trade-off, bias-variance decomposition, bias-variance dilemma, underfitting and overfitting
 
 **What it does:** Decomposes expected prediction error into bias, variance, and irreducible noise. Bias is error from overly simple assumptions; variance is error from sensitivity to the particular training sample. Models move along this trade-off when capacity, regularization, or data size changes.
 

@@ -1740,3 +1740,127 @@ This file covers internals that represent time, space, motion, physical dynamics
 
 **Sources:** Ho et al., *Video Diffusion Models* (2022); Blattmann et al., *Align your Latents: High-Resolution Video Synthesis with Latent Diffusion Models* (2023); Brooks et al., *Video generation models as world simulators* (OpenAI, 2024).
 
+<a id="sim-to-real-transfer"></a>
+### Sim-to-Real Transfer
+
+**Family:** Robotics › Simulation training  
+**Maturity:** Specialized  
+**Covers:** sim-to-real transfer, sim-to-real, simulation-to-reality transfer, reality gap, real-world fine-tuning
+
+**What it does:** Trains a control policy or perception model in simulation and transfers it to a physical robot. It uses domain randomization, system identification, sensor modeling, and small amounts of real-world data to close the difference between simulated and real behavior.
+
+**Improves:** Cuts the cost and risk of collecting robot data, because simulation can run in parallel and can include rare or dangerous events. It also supports rapid iteration before hardware is available.
+
+**Makes worse:** Contact, friction, latency, sensor noise, and lighting differ between simulation and reality. A policy can look strong in simulation and fail on the real robot, and closing the gap needs scarce hardware time.
+
+**Pros:**
+- Enables large-scale and parallel training without wearing out physical hardware.
+- Makes rare failures, varied scenes, and dangerous events safe to practice.
+
+**Cons:**
+- Simulation mismatch can make policies brittle in unfamiliar real conditions.
+- Transfer tuning needs real-robot time and careful test coverage.
+
+**Full description:** Sim-to-real transfer treats simulation as a training environment rather than a final model of the world. A simulator generates observations and actions, often with randomized textures, camera positions, lighting, masses, friction, and actuator delays. The policy learns to ignore details that do not matter and to handle variation. System identification measures real parameters and updates the simulator, while a small real-world dataset can fine-tune the final policy. The main risk is a hidden mismatch: the policy exploits a simulator artifact or fails at contact-rich tasks. Use sim-to-real when real data is expensive, slow, or unsafe to gather. Avoid it when the simulator is a poor match and real demonstrations are available. Evaluate on real hardware across conditions, not only in simulation, and report success rates by scene and failure type.
+
+**Use it when:** Real robot data is costly or unsafe and the simulator captures the important dynamics well enough to train useful behavior.
+
+**Avoid it when:** Contact, sensing, or actuation gaps are large and cannot be modeled, or real demonstrations already cover the task.
+
+**See also:** [Domain Randomization](#domain-randomization), [Behavior Cloning](#behavior-cloning), [Differentiable Simulator](#differentiable-simulator)
+
+**Sources:** Tobin et al., *Domain Randomization for Transferring Deep Neural Networks from Simulation to the Real World* (IROS 2017); Zhao, Queralta & Westerlund, *Sim-to-Real Transfer in Deep Reinforcement Learning for Robotics: a Survey* (2020).
+
+<a id="domain-randomization"></a>
+### Domain Randomization
+
+**Family:** Robotics › Simulation training  
+**Maturity:** Specialized  
+**Covers:** domain randomization, visual domain randomization, dynamics randomization, simulator randomization, randomized simulation parameters
+
+**What it does:** Randomizes textures, lighting, camera pose, object placement, dynamics, and physics parameters during simulation training so that a policy sees wide variation and is less likely to depend on narrow simulated conditions.
+
+**Improves:** Reduces manual effort spent matching one exact simulated scene to reality. It can make perception and control policies more robust to visual and physical variation before they reach hardware.
+
+**Makes worse:** The randomization ranges are hard to choose. Too little variation leaves a reality gap; too much creates unrealistic samples and slow learning. It also gives no formal guarantee that a real-world condition is covered.
+
+**Pros:**
+- Turns simulator variation into a cheap source of robustness and data diversity.
+- Avoids the need to model every real-world detail by hand.
+
+**Cons:**
+- Over-randomization can produce unrealistic training data and unstable policies.
+- Sensitivity to the chosen ranges makes results hard to reproduce.
+
+**Full description:** Domain randomization changes parameters sampled by the simulator on every episode. Visual randomization varies textures, colors, lights, and camera pose. Dynamics randomization varies mass, friction, damping, motor strength, and latency. The aim is not to imitate one reality exactly, but to cover a distribution wide enough that the real robot falls inside it. That idea works best for perception and rough control, where many details are irrelevant to the task. It works less well for precise contact tasks that depend on exact physics. The main design work is choosing parameter ranges from real measurements, curriculum schedules, and validation on hardware. Use it with sim-to-real training when the simulator is adjustable and real data is limited. Evaluate policies across randomized conditions and on real robots, measuring both mean performance and tail failures rather than averages alone.
+
+**Use it when:** Simulation training needs robustness to visual or physical variation and real-world data is limited.
+
+**Avoid it when:** Precise contact dynamics dominate the task, or the randomization ranges cannot be grounded in real measurements.
+
+**See also:** [Sim-to-Real Transfer](#sim-to-real-transfer), [Diffusion Policy](#diffusion-policy), [Differentiable Simulator](#differentiable-simulator)
+
+**Sources:** Tobin et al., *Domain Randomization for Transferring Deep Neural Networks from Simulation to the Real World* (IROS 2017); Peng, Andrychowicz, Zaremba & Abbeel, *Sim-to-Real Transfer of Robotic Control with Dynamics Randomization* (ICRA 2018).
+
+<a id="protein-language-model"></a>
+### Protein Language Model
+
+**Family:** Scientific ML › Molecular and protein models  
+**Maturity:** Research  
+**Covers:** protein language model, pLM, protein LM, protein embeddings, masked residue modeling, ESM, protein sequence model
+
+**What it does:** Trains a Transformer on protein amino-acid sequences with a masked-residue or causal objective. The resulting representations capture patterns of structure, function, and evolutionary variation that can be used for prediction, search, or generation.
+
+**Improves:** Learns useful protein representations from large sequence collections without labeled examples for every task. It supports variant-effect prediction, family classification, embedding-based search, and features for structure or binder models.
+
+**Makes worse:** Training is compute-heavy and the data reflect evolutionary and database bias. Long sequences strain context limits, and a strong sequence score does not prove biological function; experimental validation is still needed.
+
+**Pros:**
+- Provides transferable representations for many protein prediction tasks.
+- Can use unlabeled sequence data at a scale that labeled experiments cannot match.
+
+**Cons:**
+- Homology and database bias can inflate benchmark results or hide gaps.
+- Sequence models do not directly model physical motion or experimental conditions.
+
+**Full description:** A protein language model treats a protein sequence as text over an amino-acid alphabet. During pretraining, the model masks residues and predicts them from context, or predicts the next residue, often with evolutionary-scale corpora. The learned inner representations can be averaged, pooled, or passed to task heads for tasks such as variant-effect prediction, localization, or structure modeling. These models differ from structure predictors such as AlphaFold, although some combine sequence language-model training with structure modules. Use a protein language model when labeled data is scarce and you need general sequence features, or when the model is a component inside a larger biology pipeline. Avoid treating its output as experimental proof. Measure performance on held-out protein families, not random splits that leak near-duplicates, and validate high-impact predictions in the laboratory.
+
+**Use it when:** You need transferable sequence features for protein property prediction or a component for a larger biological model.
+
+**Avoid it when:** The task depends on precise physical conditions or wet-lab validation, or a homology split shows no reliable gain.
+
+**See also:** [Molecular Message-Passing Network](#molecular-message-passing-network), [Surrogate Model](#surrogate-model), [Equivariant Neural Network](#equivariant-neural-network)
+
+**Sources:** Rives et al., *Biological Structure and Function Emerge from Scaling Unsupervised Learning to 250 Million Protein Sequences* (PNAS 2021); Lin et al., *Evolutionary-scale Prediction of Atomic-level Protein Structure with a Language Model* (Science 2023).
+
+<a id="learning-to-rank"></a>
+### Learning to Rank
+
+**Family:** Recommenders and Search › Ranking objectives  
+**Maturity:** Established  
+**Covers:** learning to rank, LTR, pointwise ranking, pairwise ranking, listwise ranking, ranking loss, NDCG, MAP, MRR, LambdaMART
+
+**What it does:** Trains a model to order items by relevance from labeled query-item lists. Pointwise methods score items independently, pairwise methods compare item pairs, and listwise methods optimize the quality of the whole ranked list.
+
+**Improves:** Directly targets the ordering users see instead of treating every item as an independent classification. It supports search, recommendation, and reranking with metrics such as NDCG, MAP, and MRR.
+
+**Makes worse:** Relevance labels are expensive and can carry position or exposure bias. Training objectives do not always match the business metric, and feedback loops can reinforce items that were already ranked highly.
+
+**Pros:**
+- Optimizes the ranked list rather than only per-item accuracy.
+- Provides established loss families and metrics for search and recommendation teams.
+
+**Cons:**
+- Label quality and bias strongly shape what the model learns.
+- Cold-start items and shifting user intent are hard to rank well.
+
+**Full description:** Learning to rank builds a scoring function from examples of queries and item lists with relevance grades or preferences. A pointwise model turns ranking into regression or classification. A pairwise model learns that item A should rank above item B. A listwise model sees several candidates and optimizes a list-level objective. LambdaMART and related methods combine boosted trees with ranking gradients, while neural rankers often share a two-tower or cross-encoder backbone. The hard part is the label and feedback process: clicks reflect position, not only relevance, and a ranker trained on its own exposure can become narrow. Use learning to rank when you have reliable relevance judgments or carefully debiased interaction data and the product cares about list order. Avoid it when labels are absent or the top result alone carries all value. Measure NDCG, recall, diversity, and performance on new items alongside business outcomes.
+
+**Use it when:** Search or recommendation quality depends on ordering a list and you can collect or debias relevance signals.
+
+**Avoid it when:** The task needs only one exact answer, or feedback labels are too sparse or biased to train a ranker.
+
+**See also:** [Two-Tower Recommender](#two-tower-recommender), [Sequential Recommender](#sequential-recommender), [DeepFM](#deepfm)
+
+**Sources:** Liu, *Learning to Rank for Information Retrieval* (2009); Burges, *From RankNet to LambdaRank to LambdaMART: An Overview* (2010).
+

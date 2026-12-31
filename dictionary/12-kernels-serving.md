@@ -1928,4 +1928,35 @@ This file covers how trained models actually run. It starts with the hardware fa
 
 **Sources:** Zhong et al., *DistServe: Disaggregating Prefill and Decoding for Goodput-optimized LLM Serving* (2024); Google, *Site Reliability Engineering* (2016); MLCommons, *MLPerf Inference Benchmark Documentation*.
 
+<a id="batch-inference"></a>
+### Batch Inference
+
+**Family:** Serving › Inference workloads  
+**Maturity:** Established  
+**Covers:** batch inference, offline inference, batch scoring, batch prediction, bulk inference, asynchronous inference jobs, throughput-oriented serving
+
+**What it does:** Collects many requests into a job, runs them against a model on shared workers without requiring an immediate reply, and writes the outputs to storage for later use.
+
+**Improves:** Accelerator utilization and cost per item improve through large batches, flexible scheduling, and retries. It also separates heavy workloads from interactive traffic and allows long jobs to use cheaper capacity.
+
+**Makes worse:** Adds queue delay and stale predictions. Partial failures, retries, ordering, data retention, and very large inputs complicate job management, and the model may change between submission and completion unless versions are pinned.
+
+**Pros:**
+- Uses compute more efficiently than serving each request interactively.
+- Lets failures retry without blocking users and scales to large datasets.
+
+**Cons:**
+- Results arrive late, so it is unsuitable for chat or live decisions.
+- Inputs and outputs need storage, access control, and retention rules.
+
+**Full description:** Batch inference is the offline mode of model serving. A producer submits a file or request list; a scheduler groups items into batches, runs prefill and decode on model workers, and writes predictions with identifiers. The objective is throughput and cost per item, not latency. Jobs often support checkpointing, retries, priority, and partial progress. Use it for evaluation, enrichment, document processing, backfills, and periodic reports. Avoid it for interactive agents or decisions that need fresh data. Pin model, prompt, tokenizer, and tool versions with the job so results are reproducible. Validate output counts and error records, and delete sensitive data on a defined schedule.
+
+**Use it when:** You need many predictions and can wait for results, or want to use spare capacity for large jobs.
+
+**Avoid it when:** A user is waiting for the answer or the decision depends on data that changes within seconds.
+
+**See also:** [Continuous Batching](#continuous-batching), [Serving Load Balancing](#serving-load-balancing), [Latency Metrics: TTFT and TPOT](#latency-metrics-ttft-tpot)
+
+**Sources:** Amazon Web Services, *Amazon Bedrock batch inference documentation*; Google Cloud, *Batch prediction documentation*.
+
 

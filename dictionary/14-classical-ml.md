@@ -2027,5 +2027,36 @@ Classical machine learning supplies many of the predictors, similarity indexes, 
 
 **Sources:** Guo, Pleiss, Sun & Weinberger, "On Calibration of Modern Neural Networks," *ICML* (2017); Hinton, Vinyals & Dean, "Distilling the Knowledge in a Neural Network" (2015).
 
+<a id="double-descent"></a>
+### Double Descent
+
+**Family:** Classical ML › Generalization and model selection  
+**Maturity:** Established  
+**Covers:** double descent, model-wise double descent, epoch-wise double descent, sample-wise double descent, interpolation threshold, benign overfitting, overparameterization
+
+**What it does:** Describes a test-error curve that falls as model capacity grows, rises to a peak near the interpolation threshold where the model can fit the training data, and then falls again with still more capacity. The pattern can appear across model size, training time, or dataset size.
+
+**Improves:** Explains why very large overparameterized networks can generalize well after fitting noisy training data, which the classical U-shaped bias–variance picture does not predict. It helps researchers interpret capacity sweeps.
+
+**Makes worse:** The peak is not universal and depends on label noise, architecture, optimizer, and regularization. Assuming that more capacity always helps, or that validation curves should be monotonic, can lead to bad model-selection and stopping rules.
+
+**Pros:**
+- Gives a clearer picture of generalization in overparameterized models.
+- Warns against reading a validation dip near the interpolation threshold as a permanent limit.
+
+**Cons:**
+- Does not appear in every dataset and training setup.
+- Can be used to justify scaling without measuring out-of-distribution behavior.
+
+**Full description:** Classical learning theory predicts that test error falls as model complexity rises, reaches a minimum, then rises again as the model overfits. Belkin and colleagues showed that in the heavily overparameterized regime, test error can instead fall a second time once the model has enough capacity to interpolate the training data. Nakkiran and colleagues documented model-wise, epoch-wise, and sample-wise forms of double descent. The exact peak depends on label noise, data size, regularization, and optimization details. Benign overfitting suggests that some interpolating models fit noise without hurting test performance, but the conditions are not general. In practice, use validation data to choose capacity and stopping time, test under distribution shift, and avoid assuming the validation curve must be smooth or monotonic.
+
+**Use it when:** You are sweeping model size, training time, or sample count and see a validation dip that may be a double-descent peak.
+
+**Avoid it when:** You use it to claim that a bigger model is always better without validation and robustness checks.
+
+**See also:** [Deep Ensembles](#deep-ensembles), [Gaussian Process (GP)](#gaussian-process), [Ridge Regression](#ridge-regression)
+
+**Sources:** Belkin et al., *Reconciling modern machine-learning practice and the classical bias–variance trade-off* (PNAS 2019); Nakkiran et al., *Deep Double Descent: Where Bigger Models and More Data Hurt* (ICLR 2020).
+
 ---
 

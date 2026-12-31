@@ -1344,3 +1344,36 @@ Models do not run alone. Real AI systems surround a model with state stores, mem
 **See also:** [OAuth and OIDC for Agents](#oauth-and-oidc-for-agents), [Credential Broker](#credential-broker), [Tool Gateway](#tool-gateway)
 
 **Sources:** IETF, *RFC 8693: OAuth 2.0 Token Exchange* (2020); IETF, *RFC 8707: Resource Indicators for OAuth 2.0* (2020); NIST, *Zero Trust Architecture* (SP 800-207, 2020).
+
+<a id="agent-skills"></a>
+### Agent Skills
+
+**Family:** AI externals › Agent capability packaging  
+**Maturity:** Specialized  
+**Covers:** Agent Skills, SKILL.md, skill packages, progressive disclosure, reusable agent instructions, skill library
+
+**What it does:** Packages reusable instructions, scripts, and reference files in a folder that an agent can load when a task matches the skill's description, instead of placing every procedure in the base prompt.
+
+**Improves:** Lets one agent carry many procedures without filling its context at startup. Skills are versionable, shareable across agents, and easier to update than one large system prompt.
+
+**Makes worse:** Skills add a supply-chain risk because they can contain instructions, code, and references from third parties. Version drift, conflicting skills, unclear permissions, and weak discovery or evaluation can make behavior inconsistent.
+
+**Pros:**
+- Reuses expertise across projects and agents without duplicating long prompts.
+- Progressive disclosure keeps baseline context small and loads detail on demand.
+- Plain files are easy to review, version, and distribute.
+
+**Cons:**
+- Untrusted skills can carry prompt injection or unsafe scripts.
+- Different agents may load or interpret skills differently.
+- Conflicts, stale skills, and silent updates are hard to detect without testing.
+
+**Full description:** Agent Skills are a packaging convention for procedural knowledge. A skill folder typically contains a manifest or instruction file such as `SKILL.md`, optional scripts, and reference assets. The agent sees each skill's name and short description at first, then loads the full instructions and supporting files only when relevant. This is progressive disclosure. The pattern is useful for repeatable tasks such as document review, data analysis, or project workflows because teams can test and version procedures separately from the model prompt. Treat a skill like executable software from a supply-chain perspective. Review its instructions and scripts, pin versions, record who approved it, and restrict which tools and secrets it may use. A skill should not be able to grant itself new permissions. Test whether agents select the right skill, ignore conflicting skills, and load files safely. Measure selection accuracy, context cost, stale skill rate, and incidents involving unapproved skills or scripts.
+
+**Use it when:** Many reusable procedures must be shared across agents or projects without bloating every system prompt.
+
+**Avoid it when:** Skills come from untrusted sources or cannot be reviewed, versioned, and scoped to safe permissions.
+
+**See also:** [Agent Runtime](#agent-runtime), [Prompt Registry](#prompt-registry), [Agent Sidecar](#agent-sidecar), [Tool Gateway](#tool-gateway)
+
+**Sources:** Anthropic, *Equipping Agents for the Real World with Agent Skills* (2025); Anthropic, *Agent Skills* documentation (2025).

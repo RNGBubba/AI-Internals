@@ -4,7 +4,7 @@ AI-Internals is a reference, not a list of links. A useful contribution explains
 
 ## Ways to contribute
 
-- **Add a missing internal.** Add a canonical entry in the right file, with all required fields.
+- **Add a missing internal or external.** Add a canonical entry in the right file, with all required fields.
 - **Improve an existing entry.** Fix an error, sharpen a trade-off, add a missing failure mode, or improve an example.
 - **Merge or clarify variants.** Put aliases and minor variants in **Covers** with a clear distinction in **Full description**.
 - **Correct a source.** Replace a weak citation with a real paper, textbook, standard, or official documentation reference.

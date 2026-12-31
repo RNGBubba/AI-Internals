@@ -339,7 +339,7 @@ This file covers the external knowledge layer of AI systems: facts, entities, re
 
 **Family:** AI externals › Knowledge pipelines  
 **Maturity:** Established  
-**Covers:** relation extraction, information extraction, triple extraction, relation classification, document-level relation extraction, open information extraction
+**Covers:** relation extraction, information extraction, triple extraction, relation classification, document-level relation extraction, schema-based relation extraction
 
 **What it does:** Identifies typed relationships between entities in text or records and emits graph edges with a relation label, direction, source span, and often a confidence score.
 
@@ -1571,3 +1571,158 @@ This file covers the external knowledge layer of AI systems: facts, entities, re
 **See also:** [GraphRAG](#graphrag), [Multi-Hop Graph Retrieval](#multi-hop-graph-retrieval), [Graph Memory](#graph-memory)
 
 **Sources:** He et al., *G-Retriever: Retrieval-Augmented Generation for Textual Graph Understanding and Question Answering* (2024); He et al., *GraphQA benchmark* (2024).
+
+<a id="coreference-resolution"></a>
+### Coreference Resolution
+
+**Family:** AI externals › Knowledge construction  
+**Maturity:** Established  
+**Covers:** coreference resolution, coreference, co-reference resolution, mention clustering, anaphora resolution, entity mention resolution
+
+**What it does:** Finds mentions in text that refer to the same entity, such as names, pronouns, aliases, and descriptive phrases, and groups them into clusters before entity linking or graph extraction.
+
+**Improves:** Produces cleaner entity records and fewer duplicate nodes. It resolves pronouns and aliases that would otherwise create disconnected mentions, which helps relation extraction and knowledge graph construction.
+
+**Makes worse:** Coreference errors merge different entities or split one entity into several records, and those errors propagate into edges and summaries. Long documents, dialogue, and domain names make the task harder.
+
+**Pros:**
+- Improves entity consistency across long documents and multi-source text.
+- Reduces duplicate graph nodes before expensive resolution and deduplication steps.
+
+**Cons:**
+- Wrong clusters are hard to detect after facts have been attached to them.
+- Domain-specific names and pronouns need evaluation beyond general benchmarks.
+
+**Full description:** Coreference resolution links mentions that share an entity. A mention can be a proper name, pronoun, noun phrase, or alias. Early systems used hand-written rules and syntactic features; modern neural systems score candidate spans and cluster them, often with end-to-end models; language models can also be prompted to list clusters, though calibration and consistency vary. In a knowledge pipeline, coreference should run before entity linking or relation extraction so that facts about several mentions land on one entity. Preserve the exact mention spans and confidence, and keep the original text. Do not silently merge uncertain clusters. Evaluate with link-based metrics such as MUC, B-cubed, and CoNLL F1 on domain data, inspect sample errors, and measure downstream graph quality. Use it for long documents, multi-entity text, and conversational records. Avoid it when the source consists only of stable identifiers, or when a false merge would be costly and no human review exists.
+
+**Use it when:** Documents contain pronouns, aliases, or repeated descriptions that must resolve to one entity before graph construction.
+
+**Avoid it when:** Sources already carry stable identifiers or the risk of an incorrect merge outweighs the benefit.
+
+**See also:** [Entity Resolution](#entity-resolution), [Entity Linking](#entity-linking), [Relation Extraction](#relation-extraction)
+
+**Sources:** Jurafsky & Martin, *Speech and Language Processing* (3rd ed. draft); Lee et al., *End-to-end Neural Coreference Resolution* (EMNLP 2017); Pradhan et al., *CoNLL-2012 Shared Task* (2012).
+
+<a id="open-information-extraction"></a>
+### Open Information Extraction (OpenIE)
+
+**Family:** AI externals › Knowledge extraction  
+**Maturity:** Specialized  
+**Covers:** OpenIE, open information extraction, open relation extraction, unconstrained relation tuples, ReVerb, OLLIE, OpenIE 4/5
+
+**What it does:** Extracts relation phrases and arguments from text without a fixed target schema. It produces tuples such as a subject, a surface relation phrase, and an object, often from a single sentence or a short passage.
+
+**Improves:** High recall on new domains where no relation schema exists yet. It helps analysts discover candidate relations, build seed facts, and explore a corpus before defining a formal ontology.
+
+**Makes worse:** Surface relation phrases are noisy, redundant, and inconsistent. The same idea appears as many strings, negation and attribution are easy to lose, and normalization into graph edges needs extra work.
+
+**Pros:**
+- Finds useful facts without requiring a predefined list of relation types.
+- Helps discover domain vocabulary and candidate edges for ontology design.
+
+**Cons:**
+- Raw tuples are too noisy to query directly at scale.
+- Evaluation is harder than schema-based relation classification.
+
+**Full description:** Open information extraction differs from schema-constrained relation extraction. Instead of choosing from labels such as `founded` or `acquired`, an OpenIE system reads text and emits an unconstrained relation phrase together with its arguments. Older systems used syntactic patterns and verb heuristics; newer systems use neural models or language-model prompting to produce tuples. The output is a candidate layer, not a finished knowledge graph. Normalize relation phrases, resolve entities, attach the source span, reject vague or contextless tuples, and canonicalize synonyms with a taxonomy or ontology. Evaluate precision on a sample and recall against a manually annotated set, because aggregate tuple counts can hide noise. Use OpenIE for cold-start domains, exploratory analysis, and recall-oriented extraction before schema design. Avoid exporting raw OpenIE triples directly to production retrieval or analytics. Combine it with [Relation Extraction](#relation-extraction) and entity disambiguation when accuracy matters.
+
+**Use it when:** You are exploring a new corpus or need high-recall candidate facts before defining relation types.
+
+**Avoid it when:** You need clean, queryable facts under a stable schema or strict provenance and negation handling.
+
+**See also:** [Relation Extraction](#relation-extraction), [Knowledge Graph Construction](#knowledge-graph-construction), [Ontology Learning](#ontology-learning)
+
+**Sources:** Fader, Soderland & Etzioni, *Identifying Relations for Open Information Extraction* (EMNLP 2011); Schmitz et al., *Open Language Learning for Information Extraction* (EMNLP 2012); Stanovsky et al., *Supervised Open Information Extraction* (NAACL 2018).
+
+<a id="ontology-learning"></a>
+### Ontology Learning
+
+**Family:** AI externals › Knowledge modeling  
+**Maturity:** Research  
+**Covers:** ontology learning, ontology induction, taxonomy learning, concept discovery, relation induction, schema induction, ontology enrichment
+
+**What it does:** Derives concepts, taxonomies, relations, and axioms from text and data. Methods include pattern mining, clustering, statistical association, and language-model prompting, with expert review to turn candidates into a usable ontology.
+
+**Improves:** Reduces manual ontology authoring and can surface structures that domain experts missed. It helps align a knowledge graph schema with the language and entities that actually appear in the corpus.
+
+**Makes worse:** The learned schema is only as reliable as the corpus and extraction method. Noisy classes and axioms are costly to repair, definitions drift, and validation against a gold ontology or domain review is hard to scale.
+
+**Pros:**
+- Bootstraps taxonomies and relation types from large, unfamiliar corpora.
+- Can update an existing ontology with new concepts found in fresh text.
+
+**Cons:**
+- Candidate concepts and relations need expert validation before use.
+- Small corpus biases and extraction errors become schema-level mistakes.
+
+**Full description:** Ontology learning tries to build or extend a formal vocabulary from evidence. A pipeline may extract terms, cluster them into candidate concepts, induce `is-a` or broader relations, discover domain relations, and propose axioms or constraints. Lexico-syntactic patterns such as `X is a Y` give high-precision seeds; distributional clustering improves recall; large language models can propose candidate structures quickly but may invent plausible terms. The output should be treated as a draft for review. Compare it with a gold ontology, measure class and relation accuracy, inspect provenance for every proposed axiom, and version changes. Use ontology learning when a domain has large text collections and no mature schema, or when an ontology must track new terminology. Avoid it when a small governed vocabulary already works, or when formal logical soundness matters and expert validation is unavailable. It sits before [Graph Schema and Ontology Alignment](#graph-schema-and-ontology-alignment) and [Knowledge Graph Curation](#knowledge-graph-curation).
+
+**Use it when:** You need to bootstrap or extend a domain taxonomy and can review candidate concepts and relations.
+
+**Avoid it when:** Formal logical correctness is required or no domain expert can validate the learned schema.
+
+**See also:** [Graph Schema and Ontology Alignment](#graph-schema-and-ontology-alignment), [Taxonomy and Business Glossary](#taxonomy-and-business-glossary), [Knowledge Graph Curation](#knowledge-graph-curation)
+
+**Sources:** Maedche & Staab, *Ontology Learning for the Semantic Web* (2001); Cimiano, *Ontology Learning and Population from Text* (2006); Asim et al., *A Survey of Ontology Learning Techniques and Applications* (2018).
+
+<a id="enterprise-search"></a>
+### Enterprise Search
+
+**Family:** AI externals › Enterprise knowledge retrieval  
+**Maturity:** Established  
+**Covers:** enterprise search, internal search, permission-aware search, federated enterprise search, connected search, knowledge search
+
+**What it does:** Provides unified search across internal documents, wikis, tickets, email, databases, and other systems. It connects sources, applies the user's access permissions, ranks results, and often adds an answer layer on top.
+
+**Improves:** Reduces time spent hunting across disconnected tools and makes internal knowledge usable by assistants. It can combine lexical, semantic, and metadata signals with source freshness.
+
+**Makes worse:** Permission leaks are a serious risk if access rules are filtered after ranking or ignored in an answer. Connector sprawl, stale indexes, inconsistent document permissions, and relevance tuning make operations costly.
+
+**Pros:**
+- One entry point for many internal knowledge sources and user-facing assistants.
+- Can enforce identity and document permissions at retrieval time.
+
+**Cons:**
+- Access-control mistakes can expose private documents and messages.
+- Each source adds sync, schema, and freshness work.
+
+**Full description:** Enterprise search indexes content from many internal systems. Connectors pull documents, metadata, and access-control lists into a shared index. At query time, the system authenticates the user, applies permission filters before or during ranking, and returns results with links to the source. Modern deployments add semantic retrieval, rerankers, query rewriting, and answer generation, but the hard problems remain freshness, permissions, and heterogeneous content. Permission checks must use the source system's current rules, because copied access lists go stale after a user changes teams or a document is shared. Deletions and revocations must propagate to caches and vector indexes. Use enterprise search when knowledge is scattered across many tools and workers need faster access. Avoid building one broad index when only a few curated collections matter. Measure recall, permission-leak tests, index freshness, and time to find a correct source.
+
+**Use it when:** Workers or agents need one permission-aware search layer across many internal knowledge sources.
+
+**Avoid it when:** A single small document store or narrow curated collection already answers the need.
+
+**See also:** [Data Connector](#data-connector), [Data Catalog](#data-catalog), [GraphRAG](#graphrag)
+
+**Sources:** Manning, Raghavan & Schütze, *Introduction to Information Retrieval* (2008); Elastic, *Enterprise Search* documentation; Microsoft, SharePoint search documentation.
+
+<a id="data-connector"></a>
+### Data Connector
+
+**Family:** AI externals › Data ingestion  
+**Maturity:** Specialized  
+**Covers:** data connector, data connectors, source connector, SaaS connector, incremental sync, change data capture, CDC, cursor-based sync, ingestion connector
+
+**What it does:** Syncs data from a source system into an index, warehouse, or graph. It handles authentication, schema discovery, full or incremental reads, cursors or change capture, rate limits, retries, and deletion or permission updates.
+
+**Improves:** Makes external and internal sources available without custom ingestion code for every pipeline. Incremental sync reduces repeated transfer cost and shortens the time between a source change and a fresh index.
+
+**Makes worse:** Each connector needs scoped credentials and careful handling of API limits. Schema changes break mappings, cursor bugs repeat or skip records, and deleted or restricted records may remain in downstream indexes.
+
+**Pros:**
+- Reuses one ingestion framework across many SaaS and database sources.
+- Supports scheduled or near-real-time freshness without manual exports.
+
+**Cons:**
+- Connector failures can be silent and leave indexes stale.
+- Credentials and permission propagation widen the security boundary.
+
+**Full description:** A data connector is the boundary between a source system and a retrieval or analytics pipeline. It authenticates, discovers the source schema, reads records, and emits normalized rows or documents with source identifiers and timestamps. Full syncs copy everything; incremental syncs use cursors, updated-at fields, or change data capture logs. Reliable connectors handle rate limits with backoff, checkpoint progress so retries do not duplicate records, detect schema changes, and propagate deletions and access-control changes. For AI systems, stale connectors cause answers over old policies or removed documents, while over-broad credentials create data-exposure risk. Monitor lag, error rates, record counts, schema drift, and deletion events. Use a connector when sources change often and a search, warehouse, or knowledge graph must stay fresh. Avoid a connector when a one-time export is enough. Prefer least-privilege service identities and test permission changes end to end.
+
+**Use it when:** A search index, warehouse, or knowledge graph must stay in sync with a changing external source.
+
+**Avoid it when:** A one-time static export is sufficient or source permissions cannot be mirrored safely.
+
+**See also:** [Enterprise Search](#enterprise-search), [Data Catalog](#data-catalog), [Knowledge Graph Construction](#knowledge-graph-construction)
+
+**Sources:** Kleppmann, *Designing Data-Intensive Applications* (2017); Airbyte, *Connector* documentation; Fivetran, *Connector* documentation.
