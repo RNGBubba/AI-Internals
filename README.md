@@ -106,6 +106,10 @@ The validator checks entry structure, required fields, minimum depth, global slu
 
 The checks verify form, not truth. **Sources** fields are deliberately short starting citations rather than a full peer-reviewed bibliography. No URLs, arXiv IDs, benchmark scores, or years are invented, but readers should still verify a paper or current documentation before relying on a specific performance claim. If a mechanism is research-stage, treat its numbers as provisional.
 
+## Contributor leaderboard
+
+The [contributor leaderboard](CONTRIBUTORS.md) lists contributors by their amount contributed and links to the dictionary entries credited to each person. Each new entry counts as one contribution.
+
 ## Contributing
 
 Corrections and new entries are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) and [docs/entry-standard.md](docs/entry-standard.md), then run both scripts above. Keep both **Improves** and **Makes worse** specific, cite real sources, and fold close variants into an existing canonical entry when they share the same trade-offs.
